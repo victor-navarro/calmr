@@ -10,6 +10,7 @@ CalmrExperiment
 CalmrFit
 CalmrModel
 CalmrRSA
+Codecov
 Dwyer
 Eq
 Github
@@ -29,9 +30,9 @@ RSA
 RW
 ReLUs
 SOCR
-SRC
 UI
 USs
+Witnauer's
 XA
 activations
 ained
@@ -45,7 +46,6 @@ behaviour
 behaviours
 cardiff
 codebases
-codecov
 colour
 comparator
 counterbalancings
@@ -63,10 +63,8 @@ ge
 ggplot
 heidi
 infty
-init
 instantiations
 jc
-jitter
 jth
 jw
 jx
@@ -89,15 +87,12 @@ odot
 overexpectation
 overline
 parallelization
-parallelize
 parallelizing
-parametrized
 parsers
 pav
 pre
 progressr
 recency
-rescales
 resubmission
 rightarrow
 saliences
@@ -110,5 +105,4 @@ th
 uk
 ul
 underspecified
-vectorized
 wSRC

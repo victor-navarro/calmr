@@ -1,31 +1,15 @@
 # use a sequential plan if there is a ENV variable for github actions and
 # the platform is mac-os, because the github runner fails with multisession
 
-set_plan <- function() {
-  cl <- NULL
+set_plan <- function(...) {
   if (
     nchar(Sys.getenv("GITHUB_PAT")) > 0 &&
       Sys.info()["sysname"] == "Darwin"
   ) {
     future::plan(future::sequential)
   } else {
-    pkg_path <- normalizePath(testthat::test_path("..", ".."))
-    cl <- parallel::makeCluster(2)
-    parallel::clusterCall(
-      cl,
-      function(p) pkgload::load_all(p, quiet = TRUE),
-      pkg_path
-    )
-    future::plan(future::cluster, workers = cl)
+    future::plan(future::multisession(workers = 2, ...))
   }
-  cl
-}
-
-close_plan <- function(cl) {
-  if (!is.null(cl)) {
-    parallel::stopCluster(cl)
-  }
-  future::plan(future::sequential)
 }
 
 df <- data.frame(
@@ -37,8 +21,8 @@ pars <- get_parameters(df, model = "RW1972")
 args <- make_experiment(df, model = "RW1972", parameters = pars, iterations = 2)
 
 test_that("make_experiment can be run in parallel", {
-  cl <- set_plan()
-  on.exit(close_plan(cl))
+  on.exit(future::plan(future::sequential))
+  set_plan()
   args <- make_experiment(
     df,
     model = "RW1972",
@@ -49,16 +33,16 @@ test_that("make_experiment can be run in parallel", {
 })
 
 test_that("run_experiment can be run/parsed/aggregated in parallel", {
-  cl <- set_plan()
-  on.exit(close_plan(cl))
+  on.exit(future::plan(future::sequential))
+  set_plan()
   exp <- run_experiment(args)
   expect_named(results(exp))
 })
 
 
 test_that(".parallel_standby message works", {
-  cl <- set_plan()
-  on.exit(close_plan(cl))
+  on.exit(future::plan(future::sequential))
+  set_plan()
   pb <- progressr::progressor(1)
   expect_silent(progressr::with_progress({
     calmr:::.parallel_standby(pb)
@@ -69,13 +53,11 @@ test_that(".parallel_standby message works", {
 })
 
 test_that("parallel experiments can be run with custom models", {
+  on.exit(future::plan(future::sequential))
+  set_plan()
   # read model definition from file
   mod_path <- "support_files/OJA_demo_class.R"
-  expect_true(file.exists(mod_path))
-
-  cl <- set_plan()
-  on.exit(close_plan(cl))
-
+  source(mod_path)
   exp <- make_experiment(
     df,
     model = "OJA",

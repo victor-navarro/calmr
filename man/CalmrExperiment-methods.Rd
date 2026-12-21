@@ -34,8 +34,8 @@
 \alias{timings}
 \alias{timings<-,CalmrExperiment-method}
 \alias{timings<-}
-\alias{filter,CalmrExperiment-method}
-\alias{filter}
+\alias{subset,CalmrExperiment-method}
+\alias{subset}
 \title{CalmrExperiment methods}
 \usage{
 \S4method{show}{CalmrExperiment}(object)
@@ -72,7 +72,7 @@
 
 \S4method{timings}{CalmrExperiment}(x) <- value
 
-\S4method{filter}{CalmrExperiment}(x, trial_types = NULL, phases = NULL, stimuli = NULL)
+\S4method{subset}{CalmrExperiment}(x, trial_types = NULL, phases = NULL, stimuli = NULL)
 }
 \arguments{
 \item{object, x}{A \code{CalmrExperiment} object.}
@@ -86,11 +86,11 @@ Defaults to NULL. See \link{supported_plots}.}
 
 \item{...}{Extra arguments passed to \code{\link[=calmr_model_graph]{calmr_model_graph()}}.}
 
-\item{trial_types}{A character vector with trial types to filter.}
+\item{trial_types}{A character vector with trial types to subset.}
 
-\item{phases}{A character vector with phase names to filter.}
+\item{phases}{A character vector with phase names to subset.}
 
-\item{stimuli}{A character vector with stimulus names to filter.}
+\item{stimuli}{A character vector with stimulus names to subset.}
 }
 \value{
 \code{show()} returns NULL (invisibly).
@@ -132,7 +132,7 @@ contained in the object.
 
 \verb{timings()<-} returns the object after updating timings.
 
-\code{filter()} returns the object after filtering
+\code{subset()} returns the object after subsetting
 parsed aggregated results
 }
 \description{

@@ -18,7 +18,7 @@ get_parameters <- function(design, model) {
   # Determine stimulus typing
   globalpars <- par_info$is_global
   stimpars <- !globalpars
-  # filter information
+  # subset information
   gpar_info <- lapply(par_info, function(x) x[globalpars])
   spar_info <- lapply(par_info, function(x) x[stimpars])
 

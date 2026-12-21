@@ -10,6 +10,7 @@ Support for timed models required expansion of the `CalmrModel` class in order t
 * Minor changes:
     * Removed fill label (unused and raising warnings)
     * Refactored `.get_gen_dat` to be model agnostic, and accept more "generic" data columns if specified in model class definition.
+    * Renamed `filter` method for `CalmrExperiment` to `subset`, in order to avoid clashes with `dplyr::filter`.
 
 # calmr 0.8.1
 * Minor patch for ggplot2 v4.0.0 compatibility.

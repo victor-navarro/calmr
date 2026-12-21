@@ -64,12 +64,12 @@ test_that("parse method throws error without raw_results", {
   expect_error(parse(exper))
 })
 
-test_that("filter method filters with single filters", {
-  onlya <- results(filter(agg_exper, stimuli = "A"))$associations
+test_that("subset method subsets with single subsets", {
+  onlya <- results(subset(agg_exper, stimuli = "A"))$associations
   expect_setequal(unique(onlya[, c("s1", "s2")]), c("A", "A"))
-  ab <- results(filter(agg_exper, stimuli = c("A", "B")))$associations
+  ab <- results(subset(agg_exper, stimuli = c("A", "B")))$associations
   expect_setequal(unlist(unique(ab[, c("s1")])), c("A", "B"))
-  abp1 <- results(filter(
+  abp1 <- results(subset(
     agg_exper,
     stimuli = c("A", "B"),
     phase = c("P1")
@@ -79,7 +79,7 @@ test_that("filter method filters with single filters", {
       c(unique(abp1$s1), unique(abp1$phase))
   ))
   tn <- trials(agg_exper)$trial_names[1]
-  abus <- results(filter(agg_exper, trial_types = c(tn)))$responses
+  abus <- results(subset(agg_exper, trial_types = c(tn)))$responses
   expect_true(all(abus$trial_type == tn))
 })
 

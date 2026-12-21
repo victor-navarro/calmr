@@ -56,7 +56,8 @@ setMethod("show", "CalmrExperiment", function(object) {
   message(
     "-----------------------------\n",
     "CalmrExperiment with model:\n",
-    class(object@model), "\n",
+    class(object@model),
+    "\n",
     "-----------------------------\n",
     "Design:\n",
     paste0(utils::capture.output(object@design@raw_design), collapse = "\n"),
@@ -67,7 +68,8 @@ setMethod("show", "CalmrExperiment", function(object) {
   )
 })
 #' @noRd
-methods::setGeneric( # nocov start
+methods::setGeneric(
+  # nocov start
   "design",
   function(x) standardGeneric("design")
 ) # nocov end
@@ -102,7 +104,8 @@ methods::setGeneric(
 #' @aliases parameters
 #' @export
 methods::setMethod(
-  "parameters", "CalmrExperiment",
+  "parameters",
+  "CalmrExperiment",
   function(x) x@parameters
 )
 #' @rdname CalmrExperiment-methods
@@ -127,8 +130,10 @@ methods::setMethod("parameters<-", "CalmrExperiment", function(x, value) {
   } else {
     valparnames <- unlist(lapply(value, names))
 
-    if (!length(setdiff(parnames, valparnames)) &&
-      (length(parnames) == length(valparnames))) {
+    if (
+      !length(setdiff(parnames, valparnames)) &&
+        (length(parnames) == length(valparnames))
+    ) {
       newpars <- value
     }
   }
@@ -159,7 +164,8 @@ methods::setGeneric(
 #' containing model training routines.
 #' @export
 methods::setMethod(
-  "experiences", "CalmrExperiment",
+  "experiences",
+  "CalmrExperiment",
   function(x) x@experiences
 )
 #' @noRd
@@ -172,11 +178,12 @@ methods::setGeneric(
 #' @aliases experiences<-
 #' @export
 methods::setMethod(
-  "experiences<-", "CalmrExperiment",
+  "experiences<-",
+  "CalmrExperiment",
   function(x, value) {
     stopifnot(
-      "value must be either 1 or length(experiences(x))" =
-        length(value) == 1 || length(value) == length(experiences(x))
+      "value must be either 1 or length(experiences(x))" = length(value) == 1 ||
+        length(value) == length(experiences(x))
     )
     x@experiences <- value
     x
@@ -230,7 +237,8 @@ methods::setMethod("length", "CalmrExperiment", function(x) {
 })
 
 #' @noRd
-setGeneric( # nocov start
+setGeneric(
+  # nocov start
   "parse",
   function(object, ...) standardGeneric("parse")
 ) # nocov end
@@ -239,7 +247,8 @@ setGeneric( # nocov start
 #' @aliases parse
 #' @export
 methods::setMethod(
-  "parse", "CalmrExperiment",
+  "parse",
+  "CalmrExperiment",
   function(object, outputs = NULL) {
     # Sanitize outputs
     outputs <- .sanitize_outputs(
@@ -251,7 +260,8 @@ methods::setMethod(
     pb <- progressr::progressor(n)
     .parallel_standby(pb) # print parallel backend message
     object@models <- future.apply::future_sapply(
-      seq_len(n), function(r) {
+      seq_len(n),
+      function(r) {
         # parse
         pb("Parsing results")
         parse(object@models[[r]], outputs = outputs)
@@ -267,14 +277,13 @@ methods::setMethod(
 #' @aliases aggregate
 #' @export
 methods::setMethod(
-  "aggregate", "CalmrExperiment",
+  "aggregate",
+  "CalmrExperiment",
   function(x, outputs = NULL) {
     outputs <- .sanitize_outputs(outputs, x@models[[1]]@outputs)
     res <- .aggregate_experiment(x, outputs)
     # unnest_once to leave at output level
-    x@results <- unlist(unname(res),
-      recursive = FALSE
-    )
+    x@results <- unlist(unname(res), recursive = FALSE)
     x
   }
 )
@@ -285,7 +294,8 @@ setGeneric("plot", function(x, y, ...) standardGeneric("plot")) # nocov
 #' @aliases plot
 #' @rdname CalmrExperiment-methods
 setMethod(
-  "plot", "CalmrExperiment",
+  "plot",
+  "CalmrExperiment",
   function(x, type = NULL, ...) {
     # Assert type is valid
     model_plots <- .sanitize_outputs(type, x@models[[1]]@outputs)
@@ -300,8 +310,7 @@ setMethod(
     # assert outputs are in aggregated results
     stopifnot(
       "Some outputs are not available in aggregated results.
-      Use aggregate on your experiment." =
-        all(model_plots %in% names(res))
+      Use aggregate on your experiment." = all(model_plots %in% names(res))
     )
 
     # get plots from first model
@@ -336,8 +345,10 @@ setMethod("graph", "CalmrExperiment", function(x, ...) {
   # get aggregated results
   res <- results(x)
   if (length(res) == 0) {
-    stop("Experiment does not contain aggregated results.
-      Please parse and aggregate results beforehand.")
+    stop(
+      "Experiment does not contain aggregated results.
+      Please parse and aggregate results beforehand."
+    )
   }
   graphs <- list()
   assoc_output <- x@models[[1]]@.associations
@@ -352,8 +363,10 @@ setMethod("graph", "CalmrExperiment", function(x, ...) {
   for (g in groups) {
     graph_name <- sprintf("%s - Associations (%s)", g, x@model)
     graphs[[graph_name]] <- calmr_model_graph(
-      weights[weights$group == g, ], ...
-    ) + ggplot2::labs(title = graph_name)
+      weights[weights$group == g, ],
+      ...
+    ) +
+      ggplot2::labs(title = graph_name)
   }
   graphs
 })
@@ -374,7 +387,8 @@ methods::setGeneric(
 #' @aliases timings
 #' @export
 methods::setMethod(
-  "timings", "CalmrExperiment",
+  "timings",
+  "CalmrExperiment",
   function(x) x@timings
 )
 #' @rdname CalmrExperiment-methods
@@ -389,57 +403,63 @@ methods::setMethod("timings<-", "CalmrExperiment", function(x, value) {
 
 #' @noRd
 setGeneric(
-  "filter",
-  function(x, ...) standardGeneric("filter") # nolint: line_length_linter.
+  "subset",
+  function(x, ...) standardGeneric("subset") # nolint: line_length_linter.
 ) # nocov
 #' @rdname CalmrExperiment-methods
-#' @param trial_types A character vector with trial types to filter.
-#' @param phases A character vector with phase names to filter.
-#' @param stimuli A character vector with stimulus names to filter.
-#' @return `filter()` returns the object after filtering
+#' @param trial_types A character vector with trial types to subset.
+#' @param phases A character vector with phase names to subset.
+#' @param stimuli A character vector with stimulus names to subset.
+#' @return `subset()` returns the object after subsetting
 #' parsed aggregated results
-#' @aliases filter
+#' @aliases subset
 #' @export
-methods::setMethod("filter", "CalmrExperiment", function(
+methods::setMethod(
+  "subset",
+  "CalmrExperiment",
+  function(
     x,
     trial_types = NULL,
-    phases = NULL, stimuli = NULL) {
-  if (is.null(x@results)) {
-    stop(c(
-      "Experiment must have aggregated results. ",
-      "Use `aggregate` on your experiment first."
-    ))
-  }
-  res <- results(x)
-  # filter phases
-  if (!is.null(phases)) {
-    res <- lapply(
-      res,
-      function(r) r[r$phase %in% phases, ]
-    )
-  }
-  if (!is.null(trial_types)) {
-    res <- lapply(
-      res,
-      function(r) r[r$trial_type %in% trial_types, ]
-    )
-  }
-  if (!is.null(stimuli)) {
-    res <- lapply(
-      res,
-      function(r) r[r$s1 %in% stimuli, ]
-    )
-    res <- lapply(
-      res,
-      function(r) {
-        if ("s2" %in% names(r)) {
-          r[r$s2 %in% stimuli, ]
-        } else {
-          r
+    phases = NULL,
+    stimuli = NULL
+  ) {
+    if (is.null(x@results)) {
+      stop(c(
+        "Experiment must have aggregated results. ",
+        "Use `aggregate` on your experiment first."
+      ))
+    }
+    res <- results(x)
+    # subset phases
+    if (!is.null(phases)) {
+      res <- lapply(
+        res,
+        function(r) r[r$phase %in% phases, ]
+      )
+    }
+    if (!is.null(trial_types)) {
+      res <- lapply(
+        res,
+        function(r) r[r$trial_type %in% trial_types, ]
+      )
+    }
+    if (!is.null(stimuli)) {
+      res <- lapply(
+        res,
+        function(r) r[r$s1 %in% stimuli, ]
+      )
+      res <- lapply(
+        res,
+        function(r) {
+          if ("s2" %in% names(r)) {
+            r[r$s2 %in% stimuli, ]
+          } else {
+            r
+          }
         }
-      }
-    )
+      )
+    }
+    x@results <- res
+    x
   }
-  x@results <- res
-  x
-})
+)
