@@ -22,7 +22,7 @@ the model just gets loaded.}
 \item{...}{Extra parameters passed to the optimizer call.}
 }
 \value{
-A \linkS4class{CalmrFit} object
+A \link[=CalmrFit-class]{CalmrFit} object
 }
 \description{
 Obtain MLE estimates for model, given data.

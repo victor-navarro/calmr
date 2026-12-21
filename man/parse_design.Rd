@@ -10,7 +10,7 @@ parse_design(df)
 \item{df}{A \code{data.frame} of dimensions (groups) by (phases+1).}
 }
 \value{
-A \linkS4class{CalmrDesign} object.
+A \link[=CalmrDesign-class]{CalmrDesign} object.
 }
 \description{
 Parse design data.frame

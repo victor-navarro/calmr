@@ -1,14 +1,31 @@
 # use a sequential plan if there is a ENV variable for github actions and
 # the platform is mac-os, because the github runner fails with multisession
 
-set_plan <- function(...) {
+set_plan <- function() {
+  cl <- NULL
   if (
     nchar(Sys.getenv("GITHUB_PAT")) > 0 &&
-      Sys.info()["sysname"] == "Darwin") {
+      Sys.info()["sysname"] == "Darwin"
+  ) {
     future::plan(future::sequential)
   } else {
-    future::plan(future::multisession(workers = 2, ...))
+    pkg_path <- normalizePath(testthat::test_path("..", ".."))
+    cl <- parallel::makeCluster(2)
+    parallel::clusterCall(
+      cl,
+      function(p) pkgload::load_all(p, quiet = TRUE),
+      pkg_path
+    )
+    future::plan(future::cluster, workers = cl)
   }
+  cl
+}
+
+close_plan <- function(cl) {
+  if (!is.null(cl)) {
+    parallel::stopCluster(cl)
+  }
+  future::plan(future::sequential)
 }
 
 df <- data.frame(
@@ -17,16 +34,13 @@ df <- data.frame(
 )
 pars <- get_parameters(df, model = "RW1972")
 
-args <- make_experiment(df,
-  model = "RW1972",
-  parameters = pars,
-  iterations = 2
-)
+args <- make_experiment(df, model = "RW1972", parameters = pars, iterations = 2)
 
 test_that("make_experiment can be run in parallel", {
-  on.exit(future::plan(future::sequential))
-  set_plan()
-  args <- make_experiment(df,
+  cl <- set_plan()
+  on.exit(close_plan(cl))
+  args <- make_experiment(
+    df,
     model = "RW1972",
     parameters = pars,
     iterations = 2
@@ -35,16 +49,16 @@ test_that("make_experiment can be run in parallel", {
 })
 
 test_that("run_experiment can be run/parsed/aggregated in parallel", {
-  on.exit(future::plan(future::sequential))
-  set_plan()
+  cl <- set_plan()
+  on.exit(close_plan(cl))
   exp <- run_experiment(args)
   expect_named(results(exp))
 })
 
 
 test_that(".parallel_standby message works", {
-  on.exit(future::plan(future::sequential))
-  set_plan()
+  cl <- set_plan()
+  on.exit(close_plan(cl))
   pb <- progressr::progressor(1)
   expect_silent(progressr::with_progress({
     calmr:::.parallel_standby(pb)
@@ -55,18 +69,18 @@ test_that(".parallel_standby message works", {
 })
 
 test_that("parallel experiments can be run with custom models", {
-  on.exit(future::plan(future::sequential))
-  set_plan()
+  cl <- set_plan()
+  on.exit(close_plan(cl))
   # read model definition from file
   mod_path <- "support_files/OJA_demo_class.R"
   source(mod_path)
-  exp <- make_experiment(df,
+  exp <- make_experiment(
+    df,
     model = "OJA",
     parameters = get_parameters(df, model = "OJA"),
-    iterations = 10,
-    .callback_fn = function() {
-      source(mod_path)
-    }
+    iterations = 10
   )
-  expect_named(results(run_experiment(exp)))
+  expect_named(results(run_experiment(exp, .callback_fn = function() {
+    source(mod_path)
+  })))
 })

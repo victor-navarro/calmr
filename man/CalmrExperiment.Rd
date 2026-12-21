@@ -10,7 +10,7 @@ S4 class for calmr experiments.
 \section{Slots}{
 
 \describe{
-\item{\code{design}:}{A \linkS4class{CalmrDesign} object.}
+\item{\code{design}:}{A \link[=CalmrDesign-class]{CalmrDesign} object.}
 \item{\code{groups}:}{A string specifying the groups in the design.}
 \item{\code{model}:}{A string specifying the model used.}
 \item{\code{parameters}:}{A list with the parameters used, per group.}

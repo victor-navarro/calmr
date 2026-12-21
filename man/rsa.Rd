@@ -7,7 +7,7 @@
 rsa(x, comparisons, test = FALSE, ...)
 }
 \arguments{
-\item{x}{A list of \linkS4class{CalmrExperiment} objects}
+\item{x}{A list of \link[=CalmrExperiment-class]{CalmrExperiment} objects}
 
 \item{comparisons}{A model-named list containing the model
 outputs to compare.}

@@ -43,7 +43,7 @@ model_outputs(model = NULL)
 \code{supported_plots()} returns a character vector or list
 (if model is NULL).
 
-\code{get_model()} returns a \linkS4class{CalmrModel} model instance.
+\code{get_model()} returns a \link[=CalmrModel-class]{CalmrModel} model instance.
 
 \code{model_parameters()} returns a list or a
 list of lists (if model is NULL).
