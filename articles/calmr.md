@@ -10,6 +10,7 @@ To perform your first simulation you will need:
 Let’s specify a blocking design.
 
 ``` r
+
 library(calmr)
 #> 
 #> Attaching package: 'calmr'
@@ -89,12 +90,15 @@ the models in the package, but the rule of thumb is that if you see a
 wall of text, your phase string is working.
 
 ``` r
+
 # not specifying the number of AB trials. Error!
 phase_parser("AB/10AC")
-#> Error in if (is.na(treps)) 1 else treps: argument is of length zero
+#> Error in `if (is.na(treps)) ...`:
+#> ! argument is of length zero
 # putting the probe symbol out of order. Error!
 phase_parser("#10A")
-#> Error in if (is.na(treps)) 1 else treps: argument is of length zero
+#> Error in `if (is.na(treps)) ...`:
+#> ! argument is of length zero
 # considering a configural cue for elements AB
 trial <- phase_parser("10AB(AB)(US)")
 # different USs
@@ -145,6 +149,7 @@ To get the models currently supported in `calmr`, you can call
 [`supported_models()`](https://victornavarro.org/calmr/reference/model_information.md).
 
 ``` r
+
 supported_models()
 #> [1] "RW1972"  "HDI2020" "HD2022"  "MAC1975" "PKH1982" "RAND"    "SM2007" 
 #> [8] "TD"      "ANCCR"
@@ -155,6 +160,7 @@ design with
 [`get_parameters()`](https://victornavarro.org/calmr/reference/get_parameters.md).
 
 ``` r
+
 my_pars <- get_parameters(my_blocking, model = "RW1972")
 # Increasing the beta parameter for US presentations
 my_pars$betas_on["US"] <- .6
@@ -198,6 +204,7 @@ for additional details).
 Below, we keep it simple and run the experiment for a single iteration.
 
 ``` r
+
 my_experiment <- run_experiment(
   my_blocking, # note we do not need to pass the parsed design
   model = "RW1972",
@@ -274,6 +281,7 @@ different types of plots according to the results they can produce
 (e.g., associations, responses, saliences, etc.)
 
 ``` r
+
 # get all the plots for the experiment
 plots <- plot(my_experiment)
 names(plots)
@@ -303,6 +311,7 @@ The colors within each panel determine the target of the association.
 For example, associations towards the US are shown in yellow.
 
 ``` r
+
 plot(my_experiment, type = "associations")
 #> $`Exp - Association Strength (RW1972)`
 ```
@@ -320,6 +329,7 @@ Fairly similar to the above, but responding is a function of the stimuli
 presented in each trial.
 
 ``` r
+
 plot(my_experiment, type = "responses")
 #> $`Exp - Response Strength (RW1972)`
 ```
@@ -338,6 +348,7 @@ point during the experiment, using the `graph` method. The graphs are
 created using the `ggnetwork` package.
 
 ``` r
+
 # some general options for ggnetwork
 my_graph_opts <- get_graph_opts("small")
 # passing the argument t to specify the trial we're interested in.
@@ -348,6 +359,7 @@ patch_graphs(graph(my_experiment, t = 10, options = my_graph_opts))
 ![](calmr_files/figure-html/unnamed-chunk-10-1.png)
 
 ``` r
+
 # end of blocking
 patch_graphs(graph(my_experiment, t = 20, options = my_graph_opts))
 ```

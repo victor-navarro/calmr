@@ -64,12 +64,12 @@ test(res, n_samples = 20)
 #> ---------------
 #> Correlation matrix:
 #>                      HD2022.associations RW1972.associations
-#> HD2022.associations            1.0000000          -0.9029598
-#> RW1972.associations           -0.9029598           1.0000000
-#> PKH1982.associations          -0.5632734           0.1535441
+#> HD2022.associations            1.0000000           0.4101226
+#> RW1972.associations            0.4101226           1.0000000
+#> PKH1982.associations          -0.9493130          -0.1026542
 #>                      PKH1982.associations
-#> HD2022.associations            -0.5632734
-#> RW1972.associations             0.1535441
+#> HD2022.associations            -0.9493130
+#> RW1972.associations            -0.1026542
 #> PKH1982.associations            1.0000000
 #> ---------------
 #> Significance matrix:

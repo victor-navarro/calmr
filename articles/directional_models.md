@@ -9,10 +9,10 @@ immediately clear what would happen to the “backward” association (from
 B to A).
 
 Though some models propose that in most instances the backward
-association will increase (e.g., Honey, Dwyer, and Iliescu 2020), some
-models propose that the backward association does not automatically
-increase. In `calmr` those models are called “directional models”.
-Currently, `calmr` deems the following models as directional:
+association will increase (e.g., Honey et al. 2020), some models propose
+that the backward association does not automatically increase. In
+`calmr` those models are called “directional models”. Currently, `calmr`
+deems the following models as directional:
 
 - [RW1972](https://victornavarro.org/calmr/articles/RW1972.md)
 - [MAC1975](https://victornavarro.org/calmr/articles/MAC1975.md)
@@ -61,12 +61,12 @@ Take for example the `1A>B` trial above. When using the
 (Rescorla and Wagner 1972), we expect A to associate with B, because A
 is followed by B. Mechanistically speaking, the association from A to B
 strengthens whenever the presentation of A does not generate a strong
-enough expectation of the B that immediately follows it.[¹](#fn1)
+enough expectation of the B that immediately follows it.[^1]
 
 It is important to note that the second period of the `A>B` trial also
 undergoes updating. As B is presented, it might generate expectations if
 it has any associations with other stimuli, but, because B is followed
-by nothing, all of those associations will undergo extinction[²](#fn2).
+by nothing, all of those associations will undergo extinction[^2].
 
 ## A simple example
 
@@ -75,6 +75,7 @@ under directional and simultaneous trials. We begin by defining a simple
 design:
 
 ``` r
+
 library(calmr)
 design <- data.frame(
   group = c("Directional", "Simultaneous"),
@@ -89,6 +90,7 @@ Let’s run the model with default parameters and look at the associations
 in each group.
 
 ``` r
+
 pars <- get_parameters(parsed, model = "RW1972")
 exp_res <- run_experiment(design, parameters = pars, model = "RW1972")
 patch_graphs(graph(exp_res))
@@ -110,6 +112,7 @@ A (`#A`) to check how strongly A is associated with the US in both
 groups.
 
 ``` r
+
 design <- data.frame(
   group = c("Directional", "Simultaneous"),
   phase1 = "10A>(US)",
@@ -155,16 +158,14 @@ Associations.” *Psychological Review* 127 (5): 829–52.
 Rescorla, Robert A., and A. R. Wagner. 1972. “A Theory of Pavlovian
 Conditioning: Variations in the Effectiveness of Reinforcement and
 Nonreinforcement.” In *Classical Conditioning II: Current Research and
-Theory.*, edited by A. H. Black and W. F. Prokasy, 64–69. New York:
+Theory.*, edited by A. H. Black and W. F. Prokasy.
 Appleton-Century-Crofts.
 
-------------------------------------------------------------------------
+[^1]: Internally, we use the stimuli in period p to generate
+    expectations, and use the `union` between the stimuli in periods p
+    and p+1 as the teaching signal.
 
-1.  Internally, we use the stimuli in period p to generate expectations,
-    and use the `union` between the stimuli in periods p and p+1 as the
-    teaching signal.
-
-2.  Although not covered here, you safely can assume that every
+[^2]: Although not covered here, you safely can assume that every
     “learning” step in directional models behaves similarly, regardless
     of whether we update association or other (e.g., attentional)
     weights.

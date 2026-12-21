@@ -20,6 +20,7 @@ design. Let’s also enable verbosity via
 which uses the `progressr` package.
 
 ``` r
+
 library(calmr)
 # enables progress bars (try it on your computer)
 # calmr_verbosity(TRUE)
@@ -42,7 +43,7 @@ pav_res <- run_experiment(exp)
 end <- proc.time() - start
 end
 #>    user  system elapsed 
-#>   6.379   0.072   4.431
+#>   4.895   0.065   3.183
 ```
 
 Let’s try parallelizing now.
@@ -56,17 +57,19 @@ Regardless, if you are running `calmr` on a single computer, you’ll be
 using `plan(multisession)`
 
 ``` r
+
 library(future)
 plan(multisession, workers = 2)
 ```
 
 ``` r
+
 start <- proc.time()
 pav_res <- run_experiment(exp)
 end <- proc.time() - start
 end
 #>    user  system elapsed 
-#>   0.889   0.109   3.581
+#>   0.612   0.074   2.364
 
 # go back to non-parallel evaluations
 plan(sequential)

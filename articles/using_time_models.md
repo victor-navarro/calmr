@@ -23,6 +23,7 @@ trial-based models. However, clever use of the “\>” character will
 enrich them. Let’s specify a serial feature discrimination experiment:
 
 ``` r
+
 library(calmr)
 #> 
 #> Attaching package: 'calmr'
@@ -57,6 +58,7 @@ function. Manipulating the list returned by that function will result in
 a manipulation of the timing between the experimental events.
 
 ``` r
+
 ts <- get_timings(fpfn, model = "ANCCR")
 ts
 #> $use_exponential
@@ -83,6 +85,7 @@ ts
 And now let’s get the parameters for the ANCCR model.
 
 ``` r
+
 pars <- get_parameters(fpfn, model = "ANCCR")
 # increase learning rates
 pars$alpha_reward <- 0.8
@@ -156,6 +159,7 @@ pars
 Let’s make the model’s experience and look at the first 20 entries.
 
 ``` r
+
 experiment <- make_experiment(fpfn,
   parameters = pars,
   timings = ts,
@@ -192,10 +196,12 @@ because they make ample use of the temporal difference between events.
 Let’s run the model and see some plots.
 
 ``` r
+
 experiment <- run_experiment(experiment)
 ```
 
 ``` r
+
 # Action values
 patch_plots(plot(experiment, type = "action_values"))
 ```
@@ -203,6 +209,7 @@ patch_plots(plot(experiment, type = "action_values"))
 ![](using_time_models_files/figure-html/unnamed-chunk-7-1.png)
 
 ``` r
+
 # ANCCR
 patch_plots(plot(experiment, type = "anccrs"))
 ```
@@ -210,6 +217,7 @@ patch_plots(plot(experiment, type = "anccrs"))
 ![](using_time_models_files/figure-html/unnamed-chunk-7-2.png)
 
 ``` r
+
 # Dopamine transients
 patch_plots(plot(experiment, type = "dopamines"))
 ```

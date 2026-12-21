@@ -22,44 +22,50 @@ focus on implementation details.*
 ## 1 - Maintaining stimulus representations
 
 TD maintains stimulus traces as eligibility traces. The eligibility of
-stimulus $i$ at time $t$, $e_{i}^{t}$, is given by:
+stimulus $`i`$ at time $`t`$, $`e_i^t`$, is given by:
 
-$$e_{i}^{t} = e_{i}^{t - 1}\sigma\gamma + x_{i}^{t}$$
+``` math
+\tag{Eq. 1}
+e_i^t = e_i^{t-1} \sigma \gamma + x_i^t
+```
 
-where $\sigma$ and $\gamma$ are decay and discount parameters,
-respectively, and $x_{i}^{t}$ is the activation of stimulus $i$ at time
-$t$ (1 or 0 for present and absent stimuli, respectively).
+where $`\sigma`$ and $`\gamma`$ are decay and discount parameters,
+respectively, and $`x_i^t`$ is the activation of stimulus $`i`$ at time
+$`t`$ (1 or 0 for present and absent stimuli, respectively).
 
-Internally, $e_{i}$ is represented as a vector of length $d$, where $d$
-is the number of stimulus compounds (not in the general sense of the
-word compound, but in terms of complete serial compounds, or CSC). For
-example, a 2s stimulus in a model with a time resolution of 0.5s will
-have a $d = 4$, and the second entry in that vector represents the
-eligibility of the compound active after the stimulus has been present
-for 1s.
+Internally, $`e_i`$ is represented as a vector of length $`d`$, where
+$`d`$ is the number of stimulus compounds (not in the general sense of
+the word compound, but in terms of complete serial compounds, or CSC).
+For example, a 2s stimulus in a model with a time resolution of 0.5s
+will have a $`d = 4`$, and the second entry in that vector represents
+the eligibility of the compound active after the stimulus has been
+present for 1s.
 
-Similarly, $x_{i}^{t}$ entails the specific compound of stimulus $i$ at
-time $t$, and not the general activation of $i$ at that time. For
-example, suppose two, 2s stimuli, $A$ and $B$ are presented with an
-overlap of 1s, with $A$’s onset occurring first. Can you guess what
-stimulus compounds will be active at $t = 2$ with a time resolution of
-0.5s?[¹](#fn1)
+Similarly, $`x_i^t`$ entails the specific compound of stimulus $`i`$ at
+time $`t`$, and not the general activation of $`i`$ at that time. For
+example, suppose two, 2s stimuli, $`A`$ and $`B`$ are presented with an
+overlap of 1s, with $`A`$’s onset occurring first. Can you guess what
+stimulus compounds will be active at $`t = 2`$ with a time resolution of
+0.5s?[^1]
 
 ## 2 - Generating expectations
 
-The TD model generates stimulus expectations[²](#fn2) based on the
-presented stimuli, **not on the strength of eligibility traces**. The
-expectation of of stimulus $j$ at time $t$, $V_{j}^{t}$, is given by:
+The TD model generates stimulus expectations[^2] based on the presented
+stimuli, **not on the strength of eligibility traces**. The expectation
+of of stimulus $`j`$ at time $`t`$, $`V_j^t`$, is given by:
 
-$$V_{j}^{t} = w_{j}^{t\prime}x^{t} = \sum\limits_{i}^{K}w_{i,j}^{t}x_{i}^{t}$$
+``` math
+\tag{Eq. 2}
+V_j^t = w_j^{t'} x^t = \sum_i^K w_{i,j}^t x_i^t
+```
 
-Where $w_{j}^{t}$ is a matrix of stimulus weights at time $t$ pointing
-towards $j$, $\prime$ denotes transposition, and $w_{i,j}$ denotes an
-entry in a square matrix denoting the association from $i$ to $j$. As
-with the eligibility traces above, the entries in each matrix are the
+Where $`w_j^t`$ is a matrix of stimulus weights at time $`t`$ pointing
+towards $`j`$, $`'`$ denotes transposition, and $`w_{i,j}`$ denotes an
+entry in a square matrix denoting the association from $`i`$ to $`j`$.
+As with the eligibility traces above, the entries in each matrix are the
 weights of specific stimulus compounds.
 
-Internally, the $w_{j}^{t}$ is constructed on a trial-by-trial,
+Internally, the $`w_j^t`$ is constructed on a trial-by-trial,
 step-by-step basis, depending on the stimulus compounds active at the
 time.
 
@@ -69,19 +75,25 @@ Owing to its name, the TD model updates associations based on a
 temporally discounted prediction of upcoming stimuli. This temporal
 difference error term is given by:
 
-$$\delta_{j}^{t} = \lambda_{j}^{t} + \gamma V_{j}^{t} - V_{j}^{t - 1}$$
+``` math
+\tag{Eq. 3}
+\delta_j^t = \lambda_j^t +  \gamma V_j^t - V_j^{t-1}
+```
 
-where $\lambda_{j}$ is the value of stimulus $j$ at time $t$, which also
-determines the asymptote for stimulus weights towards $j$.
+where $`\lambda_j`$ is the value of stimulus $`j`$ at time $`t`$, which
+also determines the asymptote for stimulus weights towards $`j`$.
 
-The temporal difference error term is used to update $w$ via:
+The temporal difference error term is used to update $`w`$ via:
 
-$$w_{i,j}^{t} = w_{i,j}^{t} + \alpha_{i}\beta\left( x_{j}^{t} \right)\delta_{j}^{t}e_{i}^{t}$$
+``` math
+\tag{Eq. 4}
+w_{i,j}^t = w_{i,j}^t + \alpha_i \beta(x_j^t) \delta_j^t e_i^t
+```
 
-where $\alpha_{i}$ is a learning rate parameter for stimulus $i$, and
-$\beta\left( x_{j} \right)$ is a function that returns one of two
-learning rate parameters ($\beta_{on}$ or $\beta_{off}$) depending on
-whether $j$ is being presented or not at time $t$.
+where $`\alpha_i`$ is a learning rate parameter for stimulus $`i`$, and
+$`\beta(x_j)`$ is a function that returns one of two learning rate
+parameters ($`\beta_{on}`$ or $`\beta_{off}`$) depending on whether
+$`j`$ is being presented or not at time $`t`$.
 
 ## 4 - Generating responses
 
@@ -91,7 +103,10 @@ the user. The TD model does not return a response vector, but it
 suffices to assume that responding is the identity function on the
 expected stimulus values, as follows:
 
-$$r_{j}^{t} = V_{j}^{t}$$
+``` math
+\tag{Eq. 5}
+r_j^t = V_j^t
+```
 
 ### References
 
@@ -105,9 +120,7 @@ Sutton, R. S., & Barto, A. G. (1990). Time-derivative models of
 Pavlovian reinforcement. In M. Gabriel & J. W. Moore (Eds.), *Learning
 and computational neuroscience* (pp. 497–537). MIT Press.
 
-------------------------------------------------------------------------
+[^1]: A’s fourth compound and B’s second compound.
 
-1.  A’s fourth compound and B’s second compound.
-
-2.  This can be understood as the expected value if the expected
+[^2]: This can be understood as the expected value if the expected
     stimulus has some reward value.

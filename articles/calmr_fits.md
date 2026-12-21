@@ -1,6 +1,7 @@
 # calmr_fits
 
 ``` r
+
 library(calmr)
 library(ggplot2)
 library(data.table)
@@ -28,23 +29,16 @@ different food rewards (pellets or sucrose).
 Let’s have a glance.
 
 ``` r
+
 summary(pati)
-#>     subject        block     lever        us            response
-#>  1      : 24   Min.   :1.0   B:  0   Length:768         lp:384  
-#>  2      : 24   1st Qu.:2.0   L:384   Class :character   np:384  
-#>  3      : 24   Median :3.5   R:384   Mode  :character           
-#>  4      : 24   Mean   :3.5                                      
-#>  5      : 24   3rd Qu.:5.0                                      
-#>  6      : 24   Max.   :6.0                                      
-#>  (Other):624                                                    
-#>      rpert       
-#>  Min.   :0.0000  
-#>  1st Qu.:0.9437  
-#>  Median :2.2500  
-#>  Mean   :2.4806  
-#>  3rd Qu.:3.8000  
-#>  Max.   :8.4500  
-#> 
+#>     subject        block     lever           us      response     rpert       
+#>  1      : 24   Min.   :1.0   B:  0   Length   :768   lp:384   Min.   :0.0000  
+#>  2      : 24   1st Qu.:2.0   L:384   N.unique :  2   np:384   1st Qu.:0.9437  
+#>  3      : 24   Median :3.5   R:384   N.blank  :  0            Median :2.2500  
+#>  4      : 24   Mean   :3.5           Min.nchar:  1            Mean   :2.4806  
+#>  5      : 24   3rd Qu.:5.0           Max.nchar:  1            3rd Qu.:3.8000  
+#>  6      : 24   Max.   :6.0                                    Max.   :8.4500  
+#>  (Other):624
 pati |> ggplot(aes(x = block, y = rpert, colour = us)) +
   geom_line(aes(group = interaction(us, subject)), alpha = .3) +
   stat_summary(geom = "line", fun = "mean", linewidth = 1) +
@@ -67,6 +61,7 @@ generates responses that are organized as the empirical data**. Let’s
 begin by summarizing the data first, so we know what to aim for.
 
 ``` r
+
 pati_summ <- setDT(pati)[,
   list("rpert" = mean(rpert)),
   by = c("block", "us", "response")
@@ -105,6 +100,7 @@ to
 [`run_experiment()`](https://victornavarro.org/calmr/reference/run_experiment.md).
 
 ``` r
+
 # The design data.frame
 des_df <- data.frame(
   group = c("CB1", "CB2"),
@@ -143,6 +139,7 @@ to see what results
 returns.
 
 ``` r
+
 exp_res <- run_experiment(experiment)
 results(exp_res)
 #> $activations
@@ -239,6 +236,7 @@ them: `responses` (the model responses). With them, we can write our
 model function.
 
 ``` r
+
 my_model_function <- function(pars, exper, full = FALSE) {
   # extract the parameters from the model
   new_parameters <- parameters(exper)[[1]]
@@ -275,7 +273,7 @@ Let’s dissect the function above in its three parts.
 
 1.  We get the parameters from the experiment, via the
     [`parameters()`](https://victornavarro.org/calmr/reference/CalmrExperiment-methods.md)
-    method and store them in `new_parameters`.[¹](#fn1)
+    method and store them in `new_parameters`.[^1]
 
 2.  We put `pars` (the parameters provided by the optimizer) into the
     `alphas` of `new_parameters`.
@@ -285,11 +283,12 @@ Let’s dissect the function above in its three parts.
 4.  We select the model responses (`responses`) from the model results
     and store them in `responses`.
 
-5.  Lastly. We summarise the model responses and return them.[²](#fn2)
+5.  Lastly. We summarise the model responses and return them.[^2]
 
 That’s a lot to digest, so let’s see the function in action.
 
 ``` r
+
 my_model_function(c(.1, .2, .4, .3), experiment)
 #>  [1] 0.028557609 0.040188221 0.004008696 0.008429327 0.045573899 0.061933782
 #>  [7] 0.010480790 0.021230102 0.053426837 0.070862133 0.015100913 0.029677071
@@ -309,6 +308,7 @@ results before the return and compare them against the data. That’s the
 reason for the `full` parameter in the function definition.
 
 ``` r
+
 head(my_model_function(c(.1, .2, .4, .3), experiment, full = TRUE))
 #>    block      s2 response       value
 #>    <num>  <char>   <char>       <num>
@@ -346,6 +346,7 @@ We have done a great job taking care of the first three, so let’s tackle
 the last.
 
 ``` r
+
 my_optimizer_opts <- get_optimizer_opts(
   model_pars = names(parameters$alphas),
   optimizer = "ga",
@@ -419,6 +420,7 @@ And with that, we can fit the model! (be patient if you are following
 along)
 
 ``` r
+
 the_fit <- fit_model(pati_summ$rpert,
   model_function = my_model_function,
   exper = experiment,
@@ -434,6 +436,7 @@ will show the MLE parameters we obtained this time and their negative
 log-likelihood, given the data:
 
 ``` r
+
 the_fit
 # the BIC and AIC
 BIC(the_fit)
@@ -447,6 +450,7 @@ That’s good and all, but how well does a model run with those parameters
 via the `predict` function.
 
 ``` r
+
 pati_summ$prediction <- predict(the_fit, exper = experiment)
 pati_summ[, data := rpert][, rpert := NULL]
 pati_summ <- melt(pati_summ, measure.vars = c("prediction", "data"))
@@ -475,12 +479,10 @@ model at the time of installation. I will try to keep up with it as the
 package develops, but if you spot any inconsistencies, please drop me a
 line.
 
-------------------------------------------------------------------------
-
-1.  Note the `[[1]]` to get the first parameter lists; by default,
+[^1]: Note the `[[1]]` to get the first parameter lists; by default,
     `parameters` returns a named list after each group
 
-2.  Within this step, we also filter all output nodes that are not
+[^2]: Within this step, we also filter all output nodes that are not
     related to expecting one of the USs, we classify responses as being
     nosepokes (produced by the food reward) or lever presses (produced
     by the levers), and calculate the mean across blocks of trials.
