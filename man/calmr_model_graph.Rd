@@ -58,5 +58,5 @@ A list with graph options, to be passed to \code{ggnetwork::geom_nodes()}.
 }
 \note{
 You should probably be getting graphs via
-the graph method for \linkS4class{CalmrExperiment}.
+the graph method for \link[=CalmrExperiment-class]{CalmrExperiment}.
 }

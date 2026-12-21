@@ -7,7 +7,7 @@
 run_experiment(x, outputs = NULL, parse = TRUE, aggregate = TRUE, ...)
 }
 \arguments{
-\item{x}{A \linkS4class{CalmrExperiment} or design \code{data.frame}}
+\item{x}{A \link[=CalmrExperiment-class]{CalmrExperiment} or design \code{data.frame}}
 
 \item{outputs}{A character vector specifying which outputs to
 parse and aggregate. Defaults to NULL, in which case
@@ -22,7 +22,7 @@ should be aggregated. Default = TRUE.}
 \item{...}{Arguments passed to other functions}
 }
 \value{
-A \linkS4class{CalmrExperiment} with results.
+A \link[=CalmrExperiment-class]{CalmrExperiment} with results.
 }
 \description{
 Runs an experiment with minimal parameters.

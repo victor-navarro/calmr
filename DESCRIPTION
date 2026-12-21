@@ -43,7 +43,6 @@ Encoding: UTF-8
 Language: en-US
 LazyData: true
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
 Collate: 
     'anccr_helpers.R'
     'assertions.R'
@@ -85,3 +84,4 @@ Collate:
     'class_model_SM2007.R'
     'class_model_TD.R'
     'calmr-package.R'
+Config/roxygen2/version: 8.1.2

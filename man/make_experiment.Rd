@@ -40,7 +40,7 @@ Default = NULL, in which case the current RNG is used.}
 \item{...}{Extra parameters passed to other functions.}
 }
 \value{
-A \linkS4class{CalmrExperiment} object.
+A \link[=CalmrExperiment-class]{CalmrExperiment} object.
 }
 \description{
 Makes a \code{CalmrExperiment} object containing

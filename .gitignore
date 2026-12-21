@@ -1,6 +1,9 @@
 .DS_Store
 revdep/
+renv/
+renv.lock
 .vscode
+.Rprofile
 pkgdown/
 
 ### R ###

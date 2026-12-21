@@ -1,6 +1,7 @@
 df <- get_design("relative_validity")
 
-exper <- make_experiment(df,
+exper <- make_experiment(
+  df,
   model = "RW1972",
   parameters = get_parameters(df, model = "RW1972")
 )
@@ -68,12 +69,15 @@ test_that("filter method filters with single filters", {
   expect_setequal(unique(onlya[, c("s1", "s2")]), c("A", "A"))
   ab <- results(filter(agg_exper, stimuli = c("A", "B")))$associations
   expect_setequal(unlist(unique(ab[, c("s1")])), c("A", "B"))
-  abp1 <- results(filter(agg_exper,
+  abp1 <- results(filter(
+    agg_exper,
     stimuli = c("A", "B"),
     phase = c("P1")
   ))$associations
-  expect_true(all(c("A", "B", "P1") %in%
-    c(unique(abp1$s1), unique(abp1$phase))))
+  expect_true(all(
+    c("A", "B", "P1") %in%
+      c(unique(abp1$s1), unique(abp1$phase))
+  ))
   tn <- trials(agg_exper)$trial_names[1]
   abus <- results(filter(agg_exper, trial_types = c(tn)))$responses
   expect_true(all(abus$trial_type == tn))
@@ -143,9 +147,11 @@ test_that("experiences<- throws error with weird list", {
 })
 
 
-tim_exper <- make_experiment(df,
+tim_exper <- make_experiment(
+  df,
   parameters = get_parameters(df, model = "TD"),
-  timings = get_timings(df, model = "TD"), model = "TD"
+  timings = get_timings(df, model = "TD"),
+  model = "TD"
 )
 
 test_that("timings retrieves the timings", {

@@ -22,5 +22,10 @@ Useful links:
 \author{
 \strong{Maintainer}: Victor Navarro \email{navarrov@cardiff.ac.uk} [copyright holder]
 
+Authors:
+\itemize{
+  \item Victor Navarro \email{navarrov@cardiff.ac.uk} [copyright holder]
+}
+
 }
 \keyword{internal}

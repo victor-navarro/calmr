@@ -70,7 +70,7 @@
 \S4method{run}{TD}(object, experience, mapping, timings, ...)
 }
 \arguments{
-\item{object}{A \linkS4class{CalmrModel} object.}
+\item{object}{A \link[=CalmrModel-class]{CalmrModel} object.}
 
 \item{experience}{A data.frame specifying trials as rows,
 as returned by \code{make_experiment()}.}
@@ -83,7 +83,7 @@ for timed models.}
 
 \item{...}{Additional named arguments.}
 
-\item{x}{A \linkS4class{CalmrModel} object.}
+\item{x}{A \link[=CalmrModel-class]{CalmrModel} object.}
 
 \item{value}{A list of parameters to set.}
 
@@ -100,30 +100,30 @@ types of plots to generate (should be model outputs).}
 \item{comparator_func}{The function for the comparator process.}
 }
 \value{
-\code{run()} returns the \linkS4class{CalmrModel} after
+\code{run()} returns the \link[=CalmrModel-class]{CalmrModel} after
 running the phases in the design.
 
 \code{parameters()} returns the parameters
-of the \linkS4class{CalmrModel} object.
+of the \link[=CalmrModel-class]{CalmrModel} object.
 
-\verb{parameters()<-} sets the parameters of a \linkS4class{CalmrModel} object.
+\verb{parameters()<-} sets the parameters of a \link[=CalmrModel-class]{CalmrModel} object.
 
 \code{raw_results()} returns the last
-raw results of the \linkS4class{CalmrModel} object.
+raw results of the \link[=CalmrModel-class]{CalmrModel} object.
 
 \code{parsed_results()} returns the last
-parsed results of the \linkS4class{CalmrModel} object.
+parsed results of the \link[=CalmrModel-class]{CalmrModel} object.
 
 \code{show()} returns NULL (invisibly).
 
-\code{parse()} returns \linkS4class{CalmrModel} with parsed results.
+\code{parse()} returns \link[=CalmrModel-class]{CalmrModel} with parsed results.
 
 \code{plot()} returns a list of 'ggplot' plot objects.
 
 \code{graph()} returns a 'ggplot' object.
 }
 \description{
-S4 methods for \linkS4class{CalmrModel}
+S4 methods for \link[=CalmrModel-class]{CalmrModel}
 }
 \note{
 The \code{run} method changes some internal
