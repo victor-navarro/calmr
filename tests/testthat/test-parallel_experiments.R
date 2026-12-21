@@ -69,16 +69,21 @@ test_that(".parallel_standby message works", {
 })
 
 test_that("parallel experiments can be run with custom models", {
-  cl <- set_plan()
-  on.exit(close_plan(cl))
   # read model definition from file
   mod_path <- "support_files/OJA_demo_class.R"
-  source(mod_path)
+  expect_true(file.exists(mod_path))
+
+  cl <- set_plan()
+  on.exit(close_plan(cl))
+
   exp <- make_experiment(
     df,
     model = "OJA",
     parameters = get_parameters(df, model = "OJA"),
-    iterations = 10
+    iterations = 10,
+    .callback_fn = function() {
+      source(mod_path)
+    }
   )
   expect_named(results(run_experiment(exp, .callback_fn = function() {
     source(mod_path)
