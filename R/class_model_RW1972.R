@@ -1,5 +1,6 @@
 #' @noRd
-methods::setClass("RW1972",
+methods::setClass(
+  "RW1972",
   representation(v = "matrix"),
   contains = "CalmrModel",
   prototype = methods::prototype(
@@ -14,6 +15,7 @@ methods::setClass("RW1972",
     .internal_states = c("parameters", "v"),
     .is_timed = FALSE,
     .exp_augmentation_fn = NULL,
+    .map_augmentation_fn = NULL,
     .associations = "associations",
     .dnames_map = list(
       "responses" = c("s1", "s2"),
@@ -36,7 +38,9 @@ methods::setClass("RW1972",
 
 #' @rdname CalmrModel-methods
 setMethod(
-  "run", "RW1972", function(object, experience, mapping, ...) {
+  "run",
+  "RW1972",
+  function(object, experience, mapping, ...) {
     # assert the model has parameters
     .assert_has_parameters(object)
     parameters <- object@parameters
@@ -55,7 +59,8 @@ setMethod(
     }
     stim_names <- rownames(v)
 
-    vs <- array(NA,
+    vs <- array(
+      NA,
       dim = c(ntrials, dim(v)),
       dimnames = list(NULL, stim_names, stim_names)
     )

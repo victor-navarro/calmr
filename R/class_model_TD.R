@@ -1,5 +1,6 @@
 #' @noRd
-methods::setClass("TD",
+methods::setClass(
+  "TD",
   representation(w = "list", e = "list"),
   contains = "CalmrModel",
   prototype = methods::prototype(
@@ -8,12 +9,20 @@ methods::setClass("TD",
     parameters = list(),
     default_parameters = list(
       name = c(
-        "alphas", "betas_on", "betas_off",
-        "lambdas", "gamma", "sigma"
+        "alphas",
+        "betas_on",
+        "betas_off",
+        "lambdas",
+        "gamma",
+        "sigma"
       ),
       default_value = c(
-        0.05, 0.4, 0.4,
-        1, 0.95, 0.90
+        0.05,
+        0.4,
+        0.4,
+        1,
+        0.95,
+        0.90
       ),
       is_global = c(FALSE, FALSE, FALSE, FALSE, TRUE, TRUE)
     ),
@@ -54,6 +63,7 @@ methods::setClass("TD",
       )
     ),
     .exp_augmentation_fn = .tdrize_experience,
+    .map_augmentation_fn = NULL,
     .associations = "associations",
     .dnames_map = list(
       "associations" = c("s1", "s2", "t_bin", "value"),
@@ -75,9 +85,10 @@ methods::setClass("TD",
         p <- plot_targeted_tbins(data, ...)
         # change x-label label
         t <- max(p$data$trial)
-        p + ggplot2::labs(
-          x = sprintf("Onset-relative Time Bin (Trial: %s)", t)
-        )
+        p +
+          ggplot2::labs(
+            x = sprintf("Onset-relative Time Bin (Trial: %s)", t)
+          )
       },
       "values" = plot_tbins,
       "eligibilities" = plot_tbins
@@ -87,7 +98,9 @@ methods::setClass("TD",
 
 #' @rdname CalmrModel-methods
 setMethod(
-  "run", "TD", function(object, experience, mapping, timings, ...) {
+  "run",
+  "TD",
+  function(object, experience, mapping, timings, ...) {
     # assert the model has parameters
     .assert_has_parameters(object)
     parameters <- object@parameters
@@ -106,40 +119,48 @@ setMethod(
     max_tsteps <- max(experience$b_to)
 
     # array for onehots
-    base_onehot <- array(0,
+    base_onehot <- array(
+      0,
       dim = c(length(stim_names), max_tsteps),
       dimnames = list(stim_names, (1:(max_tsteps)) * timings$time_resolution)
     )
 
     # array for eligibilities
-    es <- array(0,
+    es <- array(
+      0,
       dim = c(total_trials, length(stim_names), max_tsteps),
       dimnames = list(
         NULL,
-        stim_names, (1:(max_tsteps)) * timings$time_resolution
+        stim_names,
+        (1:(max_tsteps)) * timings$time_resolution
       )
     )
     ws <- es <- vector("list", length = total_trials)
 
     # array for values
-    vs <- array(0,
+    vs <- array(
+      0,
       dim = c(total_trials, length(stim_names), max_tsteps),
       dimnames = list(
-        NULL, stim_names,
+        NULL,
+        stim_names,
         (1:(max_tsteps)) * timings$time_resolution
       )
     )
 
     # calculate stimulus durations
-    s_steps <- sapply(stim_names, function(stim) {
-      if (stim %in% experience$stimulus) {
-        with(
-          experience[experience$stimulus == stim, ],
-          max(b_to) - min(b_from) + 1
-        )
-      }
-    }, simplify = FALSE)
-
+    s_steps <- sapply(
+      stim_names,
+      function(stim) {
+        if (stim %in% experience$stimulus) {
+          with(
+            experience[experience$stimulus == stim, ],
+            max(b_to) - min(b_from) + 1
+          )
+        }
+      },
+      simplify = FALSE
+    )
 
     # now the smaller arrays that will get modified over trials (csc-based)
     w <- object@w
@@ -149,14 +170,16 @@ setMethod(
         # backup in case stim not in experience
         s_steps[[stim]] <- max(unlist(s_steps))
       }
-      w[[stim]] <- array(0,
+      w[[stim]] <- array(
+        0,
         dim = c(length(stim_names), s_steps[[stim]]),
         dimnames = list(
           stim_names,
           seq_len(s_steps[[stim]]) * timings$time_resolution
         )
       )
-      e[[stim]] <- array(0,
+      e[[stim]] <- array(
+        0,
         dim = c(s_steps[[stim]]),
         dimnames = list(seq_len(s_steps[[stim]]) * timings$time_resolution)
       )
@@ -193,7 +216,8 @@ setMethod(
                 with(
                   experience[experience$trial == (tn - 1), ],
                   max(rtime)
-                )) / timings$time_resolution
+                )) /
+                timings$time_resolution
               for (stim in stim_names) {
                 e[[stim]] <- e[[stim]] *
                   (parameters$sigma * parameters$gamma)^decay_steps
@@ -210,18 +234,26 @@ setMethod(
           d[, ti] <- d[, ti] + (omat[, ti] * parameters$lambdas)
 
           # rates of learning
-          rates <- sapply(stim_names, function(stim) {
-            e[[stim]] * parameters$alphas[stim]
-          }, simplify = FALSE)
+          rates <- sapply(
+            stim_names,
+            function(stim) {
+              e[[stim]] * parameters$alphas[stim]
+            },
+            simplify = FALSE
+          )
           # compute updates
           # trial betas
           tbetas <- sapply(stim_names, function(i) betas[i, omat[i, ti] + 1])
-          dd <- sapply(stim_names, function(stim) {
-            dhold <- (d[, ti, drop = FALSE] * tbetas) %*% rates[[stim]]
-            # zero-out self-associations
-            dhold[stim, ][] <- 0
-            dhold
-          }, simplify = FALSE)
+          dd <- sapply(
+            stim_names,
+            function(stim) {
+              dhold <- (d[, ti, drop = FALSE] * tbetas) %*% rates[[stim]]
+              # zero-out self-associations
+              dhold[stim, ][] <- 0
+              dhold
+            },
+            simplify = FALSE
+          )
 
           # apply updates and eligibility traces
           for (stim in stim_names) {
@@ -245,18 +277,26 @@ setMethod(
       }
 
       # rates of learning
-      rates <- sapply(stim_names, function(stim) {
-        e[[stim]] * parameters$alphas[stim]
-      }, simplify = FALSE)
+      rates <- sapply(
+        stim_names,
+        function(stim) {
+          e[[stim]] * parameters$alphas[stim]
+        },
+        simplify = FALSE
+      )
       # compute updates
       # trial betas
       tbetas[] <- betas[, 1] # all off
-      dd <- sapply(stim_names, function(stim) {
-        dhold <- (gd * tbetas) %*% rates[[stim]]
-        # zero-out self-associations
-        dhold[stim, ][] <- 0
-        dhold
-      }, simplify = FALSE)
+      dd <- sapply(
+        stim_names,
+        function(stim) {
+          dhold <- (gd * tbetas) %*% rates[[stim]]
+          # zero-out self-associations
+          dhold[stim, ][] <- 0
+          dhold
+        },
+        simplify = FALSE
+      )
 
       # apply updates
       for (stim in stim_names) {
@@ -271,7 +311,9 @@ setMethod(
     object@e <- e
     object@.last_experience <- experience
     object@.last_raw_results <- list(
-      associations = ws, values = vs, eligibilities = es
+      associations = ws,
+      values = vs,
+      eligibilities = es
     )
     object
   }

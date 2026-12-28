@@ -18,6 +18,7 @@ S4 class for calmr Models
 \item{.is_timed}{A logical indicating if the model is timed}
 \item{timing_parameters}{A list with timing parameters for timed models}
 \item{.exp_augmentation_fn}{A function to augment experiences}
+\item{.map_augmentation_fn}{A function to augment mappings}
 \item{.associations}{A character vector with associations output name}
 \item{.dnames_map}{A list with data names mapping for outputs}
 \item{.parse_generic_cols}{A character vector with generic columns to parse}

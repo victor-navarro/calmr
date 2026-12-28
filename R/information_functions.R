@@ -23,12 +23,18 @@ NULL
 #' @export
 supported_models <- function() {
   c(
-    "RW1972", "HDI2020", "HD2022",
-    "MAC1975", "PKH1982", "RAND",
-    "SM2007", "TD", "ANCCR"
+    "RW1972",
+    "HDI2020",
+    "HD2022",
+    "MAC1975",
+    "PKH1982",
+    "PEA1987",
+    "RAND",
+    "SM2007",
+    "TD",
+    "ANCCR"
   )
 }
-
 
 
 #' @rdname model_information

@@ -1,5 +1,6 @@
 #' @noRd
-methods::setClass("PKH1982",
+methods::setClass(
+  "PKH1982",
   representation(ev = "matrix", iv = "matrix"),
   contains = "CalmrModel",
   prototype = methods::prototype(
@@ -8,18 +9,31 @@ methods::setClass("PKH1982",
     parameters = list(),
     default_parameters = list(
       name = c(
-        "alphas", "min_alphas", "max_alphas",
-        "betas_ex", "betas_in", "lambdas", "thetas", "gammas"
+        "alphas",
+        "min_alphas",
+        "max_alphas",
+        "betas_ex",
+        "betas_in",
+        "lambdas",
+        "thetas",
+        "gammas"
       ),
       default_value = c(0.4, 0.1, 1.0, 0.4, 0.3, 1, 1, 0.3),
       is_global = c(
-        FALSE, FALSE, FALSE,
-        FALSE, FALSE, FALSE, FALSE, FALSE
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE
       )
     ),
     .internal_states = c("parameters", "ev", "iv"),
     .is_timed = FALSE,
     .exp_augmentation_fn = NULL,
+    .map_augmentation_fn = NULL,
     .associations = "associations",
     .dnames_map = list(
       "responses" = c("s1", "s2"),
@@ -46,7 +60,9 @@ methods::setClass("PKH1982",
 
 #' @rdname CalmrModel-methods
 setMethod(
-  "run", "PKH1982", function(object, experience, mapping, ...) {
+  "run",
+  "PKH1982",
+  function(object, experience, mapping, ...) {
     # assert the model has parameters
     .assert_has_parameters(object)
     parameters <- object@parameters
@@ -72,15 +88,18 @@ setMethod(
     }
     stim_names <- rownames(ev)
 
-    rs <- array(NA,
+    rs <- array(
+      NA,
       dim = c(ntrials, dim(ev)),
       dimnames = list(NULL, stim_names, stim_names)
     )
-    as <- array(NA,
+    as <- array(
+      NA,
       dim = c(ntrials, nrow(ev)),
       dimnames = list(NULL, stim_names)
     )
-    evs <- ivs <- array(NA,
+    evs <- ivs <- array(
+      NA,
       dim = c(ntrials, dim(ev)),
       dimnames = list(NULL, stim_names, stim_names)
     )
@@ -129,17 +148,24 @@ setMethod(
 
           # association deltas
           # excitatory
-          ed <- p_ohs * parameters$alphas %*% t(
-            plambdas * parameters$betas_ex
-          )
+          ed <- p_ohs *
+            parameters$alphas %*%
+              t(
+                plambdas * parameters$betas_ex
+              )
           # only learn when expectation expectation is lower than lambda
-          ed <- t(t(ed) * as.numeric(
-            (plambdas - pne) > 0
-          ))
-          # inhibitory ; hack to collapse ne into a numeric
-          id <- p_ohs * parameters$alphas %*% t(
-            (plambdas - as.numeric(pne)) * parameters$betas_in
+          ed <- t(
+            t(ed) *
+              as.numeric(
+                (plambdas - pne) > 0
+              )
           )
+          # inhibitory ; hack to collapse ne into a numeric
+          id <- p_ohs *
+            parameters$alphas %*%
+              t(
+                (plambdas - as.numeric(pne)) * parameters$betas_in
+              )
           # only learn when expectation is higher than lambda
           id[id > 0] <- 0
           id <- abs(id)
@@ -154,7 +180,8 @@ setMethod(
           diag(alphasd) <- 0
           # Need to be careful here, as there is no decay for absent stimuli
           talphasd <- (1 - parameters$thetas) *
-            parameters$alphas + parameters$thetas * rowSums(alphasd)
+            parameters$alphas +
+            parameters$thetas * rowSums(alphasd)
           # update just what was seen
           parameters$alphas[pnominals] <- talphasd[pnominals]
           # apply lower limit on parameters$alphas

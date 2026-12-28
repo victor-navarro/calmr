@@ -1,5 +1,6 @@
 #' @noRd
-methods::setClass("RAND",
+methods::setClass(
+  "RAND",
   representation(v = "matrix"),
   contains = "CalmrModel",
   prototype = methods::prototype(
@@ -14,6 +15,7 @@ methods::setClass("RAND",
     .internal_states = c("parameters", "v"),
     .is_timed = FALSE,
     .exp_augmentation_fn = NULL,
+    .map_augmentation_fn = NULL,
     .associations = "associations",
     .dnames_map = list(
       "responses" = c("s1", "s2"),
@@ -36,7 +38,9 @@ methods::setClass("RAND",
 
 #' @rdname CalmrModel-methods
 setMethod(
-  "run", "RAND", function(object, experience, mapping, ...) {
+  "run",
+  "RAND",
+  function(object, experience, mapping, ...) {
     # assert the model has parameters
     .assert_has_parameters(object)
     parameters <- object@parameters
@@ -55,8 +59,8 @@ setMethod(
     }
     stim_names <- rownames(v)
 
-
-    vs <- rs <- array(NA,
+    vs <- rs <- array(
+      NA,
       dim = c(ntrials, dim(v)),
       dimnames = list(NULL, stim_names, stim_names)
     )

@@ -26,7 +26,8 @@
 
 # Generate a three dimensional matrix with named axes
 .gen_os_values <- function(stims, default_val = -1) {
-  array(default_val,
+  array(
+    default_val,
     dim = rep(length(stims), 3),
     dimnames = list(stims, stims, stims)
   )
@@ -54,38 +55,49 @@
 
 # Carries out a comparison process in a recursive manner
 .comparator_proc <- function(
-    act, i, j, K, o,
-    gammas, order, debug = FALSE) {
+  act,
+  i,
+  j,
+  K,
+  o,
+  gammas,
+  order,
+  debug = FALSE
+) {
   ks <- setdiff(K, c(i, j))
-  if (order && length(ks) > 0) { # order > 0
+  if (order && length(ks) > 0) {
+    # order > 0
     val <- act[i, j] -
-      sum(gammas[ks] * o[i, ks, j] *
-        # recursion from i to k (link 2)
-        sapply(ks, function(x) {
-          .comparator_proc(
-            act = act,
-            i = i,
-            j = x,
-            K = K,
-            o = o,
-            gammas = gammas,
-            order = order - 1,
-            debug = debug
-          )
-        }) *
-        # recursion from k to j (link 3)
-        sapply(ks, function(x) {
-          .comparator_proc(
-            act = act,
-            i = x,
-            j = j,
-            K = K,
-            o = o,
-            gammas = gammas,
-            order = order - 1,
-            debug = debug
-          )
-        }))
+      sum(
+        gammas[ks] *
+          o[i, ks, j] *
+          # recursion from i to k (link 2)
+          sapply(ks, function(x) {
+            .comparator_proc(
+              act = act,
+              i = i,
+              j = x,
+              K = K,
+              o = o,
+              gammas = gammas,
+              order = order - 1,
+              debug = debug
+            )
+          }) *
+          # recursion from k to j (link 3)
+          sapply(ks, function(x) {
+            .comparator_proc(
+              act = act,
+              i = x,
+              j = j,
+              K = K,
+              o = o,
+              gammas = gammas,
+              order = order - 1,
+              debug = debug
+            )
+          })
+      )
   } else {
     # order 0; recursion stops here
     val <- act[i, j] -
@@ -93,49 +105,70 @@
   }
   if (debug) {
     message(
-      "Order:", order, "\n", "To ", j, " via ",
-      i, " against ", ks, "\n"
+      "Order:",
+      order,
+      "\n",
+      "To ",
+      j,
+      " via ",
+      i,
+      " against ",
+      ks,
+      "\n"
     )
   }
-  if (debug) message("Link value:", val, "\n")
+  if (debug) {
+    message("Link value:", val, "\n")
+  }
   val
 }
 
 # Carries out a comparison process in a recursive manner,
 # but dropping previous i from link 3
 .witnauer_comparator_proc <- function(
-    act, i, j, K, o,
-    gammas, order, debug = FALSE) {
+  act,
+  i,
+  j,
+  K,
+  o,
+  gammas,
+  order,
+  debug = FALSE
+) {
   ks <- setdiff(K, c(i, j))
-  if (order && length(ks) > 0) { # order > 0
+  if (order && length(ks) > 0) {
+    # order > 0
     val <- act[i, j] -
-      sum(gammas[ks] * o[i, ks, j] *
-        # recursion from i to k (link 2)
-        sapply(ks, function(x) {
-          .witnauer_comparator_proc(
-            act = act,
-            i = i,
-            j = x,
-            K = K,
-            o = o,
-            gammas = gammas,
-            order = order - 1,
-            debug = debug
-          )
-        }) *
-        # recursion from k to j (link 3)
-        sapply(ks, function(x) {
-          .witnauer_comparator_proc(
-            act = act,
-            i = x,
-            j = j,
-            K = setdiff(K, i),
-            o = o,
-            gammas = gammas,
-            order = order - 1,
-            debug = debug
-          )
-        }))
+      sum(
+        gammas[ks] *
+          o[i, ks, j] *
+          # recursion from i to k (link 2)
+          sapply(ks, function(x) {
+            .witnauer_comparator_proc(
+              act = act,
+              i = i,
+              j = x,
+              K = K,
+              o = o,
+              gammas = gammas,
+              order = order - 1,
+              debug = debug
+            )
+          }) *
+          # recursion from k to j (link 3)
+          sapply(ks, function(x) {
+            .witnauer_comparator_proc(
+              act = act,
+              i = x,
+              j = j,
+              K = setdiff(K, i),
+              o = o,
+              gammas = gammas,
+              order = order - 1,
+              debug = debug
+            )
+          })
+      )
   } else {
     # order 0; recursion stops here
     val <- act[i, j] -
@@ -143,12 +176,68 @@
   }
   if (debug) {
     message(
-      "Order:", order, "\n", "To ", j,
-      " via ", i, " against ", ks, "\n"
+      "Order:",
+      order,
+      "\n",
+      "To ",
+      j,
+      " via ",
+      i,
+      " against ",
+      ks,
+      "\n"
     )
   }
-  if (debug) message("Link value:", val, "\n")
+  if (debug) {
+    message("Link value:", val, "\n")
+  }
   val
+}
+
+#### Mappings ####
+
+.elem_to_config_mapping <- function(mapping) {
+  # we get the period nominals/functionals first
+  pfuncs <- .period_compounds(mapping$period_functionals)
+  pnomis <- .period_compounds(mapping$period_nominals)
+  # trial level
+  # make at the trial level
+  tfuncs <- lapply(pfuncs, function(t) {
+    unique(unlist(t, use.names = FALSE))
+  })
+  tnomis <- lapply(pnomis, function(t) {
+    unique(unlist(t, use.names = FALSE))
+  })
+  # get unique stimuli
+  ufunc <- sort(unique(unlist(pfuncs)))
+  unomi <- sort(unique(unlist(pnomis)))
+  # remake one hots
+  period_onehots <- lapply(pfuncs, function(t) {
+    lapply(t, .one_hot, stimnames = ufunc)
+  })
+  # trial based
+  trial_onehots <- lapply(tfuncs, function(t) {
+    .one_hot(unique(unlist(t)), stimnames = ufunc)
+  })
+  # overwrite
+  mapping$unique_functional_stimuli <- ufunc
+  mapping$unique_nominal_stimuli <- unomi
+  mapping$period_functionals <- pfuncs
+  mapping$period_nominals <- pnomis
+  mapping$trial_functionals <- tfuncs
+  mapping$trial_nominals <- tnomis
+  mapping$period_ohs <- period_onehots
+  mapping$trial_ohs <- trial_onehots
+
+  mapping
+}
+
+.period_compounds <- function(period_stim) {
+  lapply(period_stim, function(trial) {
+    lapply(trial, function(period) {
+      paste0(sort(period), collapse = "")
+    })
+  })
 }
 
 #### Unused ####

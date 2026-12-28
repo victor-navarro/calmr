@@ -19,25 +19,32 @@ parse_design <- function(df) {
   }
   # pass to compatibility function
   df <- .design_compat(df)
-  design <- apply(df, 1, function(r) {
-    sapply(seq_len(ncol(df))[-1], function(p) {
-      list(
-        group = r[[1]],
-        phase = names(df)[p],
-        parse_string = r[[p]],
-        phase_info = phase_parser(r[[p]])
+  design <- apply(
+    df,
+    1,
+    function(r) {
+      sapply(
+        seq_len(ncol(df))[-1],
+        function(p) {
+          list(
+            group = r[[1]],
+            phase = names(df)[p],
+            parse_string = r[[p]],
+            phase_info = phase_parser(r[[p]])
+          )
+        },
+        simplify = FALSE
       )
-    }, simplify = FALSE)
-  }, simplify = FALSE)
+    },
+    simplify = FALSE
+  )
   # unnest one level (now group:phase is flat now)
   design <- unlist(design, recursive = FALSE, use.names = FALSE)
   # That's the easy part
   # The hard part is to create the mapping for the experiment
   map <- .get_mapping(design)
 
-  methods::new("CalmrDesign",
-    design = design, mapping = map, raw_design = df
-  )
+  methods::new("CalmrDesign", design = design, mapping = map, raw_design = df)
 }
 
 .design_compat <- function(df) {
@@ -86,12 +93,18 @@ parse_design <- function(df) {
   # gather at the period level
   mastert <- unlist(lapply(ginfo, "[[", "trial_names"))
   # VN: in case of null tinfo, information gets duplicated (but then removed)
-  funcs <- unlist(lapply(tinfo, function(r) {
-    lapply(r, "[[", "functionals")
-  }), recursive = FALSE)
-  nomis <- unlist(lapply(tinfo, function(r) {
-    lapply(r, "[[", "nominals")
-  }), recursive = FALSE)
+  funcs <- unlist(
+    lapply(tinfo, function(r) {
+      lapply(r, "[[", "functionals")
+    }),
+    recursive = FALSE
+  )
+  nomis <- unlist(
+    lapply(tinfo, function(r) {
+      lapply(r, "[[", "nominals")
+    }),
+    recursive = FALSE
+  )
   # reduce
   uniqs <- !duplicated(mastert)
   tnames <- mastert[uniqs]

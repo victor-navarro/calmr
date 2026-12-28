@@ -2,7 +2,7 @@
 % Please edit documentation in R/class_model.R, R/class_model_ANCCR.R,
 %   R/class_model_HDI2020.R, R/class_model_HD2022.R, R/class_model_MAC1975.R,
 %   R/class_model_PKH1982.R, R/class_model_RAND.R, R/class_model_RW1972.R,
-%   R/class_model_SM2007.R, R/class_model_TD.R
+%   R/class_model_SM2007.R, R/class_model_TD.R, R/class_model_PEA1987.R
 \name{CalmrModel-methods}
 \alias{CalmrModel-methods}
 \alias{run,CalmrModel-method}
@@ -24,6 +24,7 @@
 \alias{run,RW1972-method}
 \alias{run,SM2007-method}
 \alias{run,TD-method}
+\alias{run,PEA1987-method}
 \title{CalmrModel methods}
 \usage{
 \S4method{run}{CalmrModel}(object, experience, mapping, timings, ...)
@@ -68,6 +69,8 @@
 )
 
 \S4method{run}{TD}(object, experience, mapping, timings, ...)
+
+\S4method{run}{PEA1987}(object, experience, mapping, ...)
 }
 \arguments{
 \item{object}{A \link[=CalmrModel-class]{CalmrModel} object.}

@@ -1,44 +1,89 @@
 #' @noRd
-methods::setClass("ANCCR",
+methods::setClass(
+  "ANCCR",
   contains = "CalmrModel",
   prototype = methods::prototype(
     model_name = "ANCCR",
     outputs = c(
-      "action_values", "anccrs",
-      "causal_weights", "dopamines",
-      "ij_eligibilities", "i_eligibilities",
-      "i_base_rate", "ij_base_rate",
-      "net_contingencies", "probabilities",
+      "action_values",
+      "anccrs",
+      "causal_weights",
+      "dopamines",
+      "ij_eligibilities",
+      "i_eligibilities",
+      "i_base_rate",
+      "ij_base_rate",
+      "net_contingencies",
+      "probabilities",
       "representation_contingencies"
     ),
     parameters = list(),
     default_parameters = list(
       name = c(
         "reward_magnitude",
-        "betas", "cost", "temperature",
-        "threshold", "k",
-        "w", "minimum_rate", "sampling_interval",
+        "betas",
+        "cost",
+        "temperature",
+        "threshold",
+        "k",
+        "w",
+        "minimum_rate",
+        "sampling_interval",
         "use_exact_mean",
-        "t_ratio", "t_constant",
-        "alpha", "alpha_reward", "use_timed_alpha",
-        "alpha_exponent", "alpha_init", "alpha_min",
-        "add_beta", "jitter"
+        "t_ratio",
+        "t_constant",
+        "alpha",
+        "alpha_reward",
+        "use_timed_alpha",
+        "alpha_exponent",
+        "alpha_init",
+        "alpha_min",
+        "add_beta",
+        "jitter"
       ),
       default_value = c(
         1,
-        1, 0, 1,
-        0.6, 1,
-        0.5, 1e-3, 0.2,
+        1,
+        0,
+        1,
+        0.6,
+        1,
+        0.5,
+        1e-3,
+        0.2,
         FALSE,
-        1.2, NA,
-        0.02, 0.2, FALSE,
-        1, 1, 0,
-        FALSE, 1
+        1.2,
+        NA,
+        0.02,
+        0.2,
+        FALSE,
+        1,
+        1,
+        0,
+        FALSE,
+        1
       ),
       is_global = c(
-        FALSE, FALSE, TRUE, TRUE, TRUE, TRUE,
-        TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE,
-        TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE
+        FALSE,
+        FALSE,
+        TRUE,
+        TRUE,
+        TRUE,
+        TRUE,
+        TRUE,
+        TRUE,
+        TRUE,
+        TRUE,
+        TRUE,
+        TRUE,
+        TRUE,
+        TRUE,
+        TRUE,
+        TRUE,
+        TRUE,
+        TRUE,
+        TRUE,
+        TRUE
       )
     ),
     .internal_states = c("parameters", "v"),
@@ -59,6 +104,7 @@ methods::setClass("ANCCR",
       )
     ),
     .exp_augmentation_fn = .anccrize_experience,
+    .map_augmentation_fn = NULL,
     .associations = "anccrs",
     .dnames_map = list(
       "ij_eligibilities" = c("s1"),
@@ -120,8 +166,17 @@ methods::setClass("ANCCR",
 #' @param debug A logical to print debugging messages.
 #' @param debug_t A trial to debug at.
 setMethod(
-  "run", "ANCCR", function(object, experience, mapping,
-                           timings, ..., debug = FALSE, debug_t = -1) {
+  "run",
+  "ANCCR",
+  function(
+    object,
+    experience,
+    mapping,
+    timings,
+    ...,
+    debug = FALSE,
+    debug_t = -1
+  ) {
     # assert the model has parameters
     .assert_has_parameters(object)
     parameters <- object@parameters
@@ -150,23 +205,35 @@ setMethod(
     # TODO: Do the opto logs
     optolog <- array(FALSE, dim = c(nt, 2))
 
-    e_ij <- e_i <- m_i <- delta <- imcts <- array(0,
+    e_ij <- e_i <- m_i <- delta <- imcts <- array(
+      0,
       dim = c(length(fsnames), nt),
       dimnames = list(fsnames, NULL)
     )
 
-    m_ij <- prc <- src <- ncs <- anccrs <- cws <- das <- array(0, dim = c(
-      length(fsnames), length(fsnames), nt
-    ), dimnames = list(fsnames, fsnames, NULL))
+    m_ij <- prc <- src <- ncs <- anccrs <- cws <- das <- array(
+      0,
+      dim = c(
+        length(fsnames),
+        length(fsnames),
+        nt
+      ),
+      dimnames = list(fsnames, fsnames, NULL)
+    )
 
-    r <- array(0, dim = c(
-      length(fsnames),
-      length(fsnames)
-    ), dimnames = list(fsnames, fsnames))
+    r <- array(
+      0,
+      dim = c(
+        length(fsnames),
+        length(fsnames)
+      ),
+      dimnames = list(fsnames, fsnames)
+    )
     # prepopulate values based on their innateness
     diag(r) <- parameters$reward_magnitude
 
-    numevents <- array(0,
+    numevents <- array(
+      0,
       dim = c(length(fsnames), 1),
       dimnames = list(fsnames, NULL)
     )
@@ -185,7 +252,9 @@ setMethod(
     numsampling <- 0
 
     for (timestep in seq_len(nt)) {
-      if (debug) print(timestep) # nocov
+      if (debug) {
+        print(timestep)
+      } # nocov
       skip <- FALSE
       event <- experience[timestep, "stimulus"] # event
       absents <- fsnames[!(fsnames == event)]
@@ -217,18 +286,14 @@ setMethod(
         if (timestep > 1) {
           # Update delta
           delta[, timestep] <- delta[, timestep - 1] *
-            gammas[timestep]^(
-              experience[timestep, "time"] -
-                experience[timestep - 1, "time"]
-            )
+            gammas[timestep]^(experience[timestep, "time"] -
+              experience[timestep - 1, "time"])
           # Update eligibility trace
           e_ij[, timestep] <- e_ij[, timestep - 1] *
-            gammas[timestep]^(
-              experience[timestep, "time"] -
-                experience[timestep - 1, "time"]
-            )
+            gammas[timestep]^(experience[timestep, "time"] -
+              experience[timestep - 1, "time"])
           # Set eligibility trace and anccrs
-          m_ij[, , timestep] <- m_ij[, , timestep - 1]
+          m_ij[,, timestep] <- m_ij[,, timestep - 1]
           anccrs[absents, , timestep] <- anccrs[absents, , timestep - 1]
         }
         # Delta reset
@@ -236,17 +301,21 @@ setMethod(
         # Increment eligibility trace for the event that occurred by + 1
         e_ij[event, timestep] <- e_ij[event, timestep] + 1
         # Update predecessor representation
-        m_ij[, event, timestep] <- m_ij[, event, timestep] + alphat *
-          (e_ij[, timestep] - m_ij[, event, timestep]) * imct[event]
+        m_ij[, event, timestep] <- m_ij[, event, timestep] +
+          alphat *
+            (e_ij[, timestep] - m_ij[, event, timestep]) *
+            imct[event]
         # Calculate predecessor representation contingency
         # Sweep subtracts
-        prc[, , timestep] <- sweep(m_ij[, , timestep], 1, m_i[, timestep])
+        prc[,, timestep] <- sweep(m_ij[,, timestep], 1, m_i[, timestep])
         # Calculate successor representation
-        src[, , timestep] <- sweep(
-          prc[, , timestep], 2,
+        src[,, timestep] <- sweep(
+          prc[,, timestep],
+          2,
           m_i[, timestep],
           FUN = "*"
-        ) / m_i[, timestep]
+        ) /
+          m_i[, timestep]
         # Zero out values that may approach -Inf
         belowminrate <- (m_i[, timestep] / t_constants[timestep]) <
           parameters$minimum_rate
@@ -256,11 +325,12 @@ setMethod(
         # only after experiencing first outcome
         prc[numevents == 0, , timestep] <- prc[, numevents == 0, timestep] <-
           src[numevents == 0, , timestep] <- src[, numevents == 0, timestep] <-
-          r[numevents == 0, ] <- r[, numevents == 0] <- 0
+            r[numevents == 0, ] <- r[, numevents == 0] <- 0
 
         # Calculate net contingency
-        ncs[, , timestep] <- parameters$w * src[, , timestep] +
-          (1 - parameters$w) * prc[, , timestep]
+        ncs[,, timestep] <- parameters$w *
+          src[,, timestep] +
+          (1 - parameters$w) * prc[,, timestep]
 
         # Indicator for causal links between events
         # VN: There is a bug in the original ANCCR code:
@@ -289,8 +359,11 @@ setMethod(
             parameters$threshold
           i_edge_ke[ke] <- FALSE
           # Update ANCCR
-          anccrs[ke, , timestep] <- ncs[ke, , timestep] * r[ke, ] -
-            colSums(sweep(anccrs[, , timestep] * delta[, timestep], 1,
+          anccrs[ke, , timestep] <- ncs[ke, , timestep] *
+            r[ke, ] -
+            colSums(sweep(
+              anccrs[,, timestep] * delta[, timestep],
+              1,
               i_edge_ke,
               FUN = "*"
             ))
@@ -318,13 +391,10 @@ setMethod(
         tda <- sum(das[event, , timestep])
         # Update meaningful causal target index
         imct[event] <- imct[event] |
-          (
-            (tda + parameters$betas[event]) >
-              parameters$threshold
-          )
+          ((tda + parameters$betas[event]) > parameters$threshold)
 
         # Update estimated reward value
-        cws[, , timestep] <- r
+        cws[,, timestep] <- r
         # Learning
         if (tda >= 0) {
           # Positive (or zero) DA response update rule
@@ -333,12 +403,13 @@ setMethod(
               (experience[timestep, "reward_mag"] - r[, event])
         } else {
           # Negative DA response update rule (overprediction)
-          if (any(i_edge)) { # nocov start
+          if (any(i_edge)) {
+            # nocov start
             r[i_edge, event] <- r[i_edge, event] -
-              parameters$alpha_reward * r[i_edge, event] *
+              parameters$alpha_reward *
+                r[i_edge, event] *
                 ((delta[i_edge, timestep] / numevents[i_edge, ]) /
-                  sum((delta[i_edge, timestep] / numevents[i_edge, ]))
-                ) # nocov end
+                  sum((delta[i_edge, timestep] / numevents[i_edge, ]))) # nocov end
           } else {
             r[, event] <- r[, event] # ??? Must be vestigial
           }
@@ -379,8 +450,8 @@ setMethod(
 
         # Update average sample eligibility trace
         # Name: Baseline predecessor representation
-        m_i[, timestep + 1] <- m_i[, timestep] + parameters$k * alphat *
-          (e_i[, timestep + 1] - m_i[, timestep])
+        m_i[, timestep + 1] <- m_i[, timestep] +
+          parameters$k * alphat * (e_i[, timestep + 1] - m_i[, timestep])
         for (iit in seq_len(length(subsamplingtime))[-1]) {
           alphat <- .anccr_get_alpha(
             denom = numsampling + iit,
@@ -404,14 +475,22 @@ setMethod(
     ps <- exp(cqs) / (exp(0) + exp(cqs)) # nolint: object_usage_linter.
 
     # some reshaping before return
-    twos <- sapply(c("e_ij", "e_i", "m_i"),
+    twos <- sapply(
+      c("e_ij", "e_i", "m_i"),
       function(i) t(get(i)),
       simplify = FALSE
     )
     threes <- sapply(
       c(
-        "m_ij", "prc", "src", "ncs", "anccrs",
-        "cws", "das", "qs", "ps"
+        "m_ij",
+        "prc",
+        "src",
+        "ncs",
+        "anccrs",
+        "cws",
+        "das",
+        "qs",
+        "ps"
       ),
       function(i) {
         x <- aperm(get(i), c(3, 1, 2))
@@ -425,19 +504,25 @@ setMethod(
     threes <- threes[c("m_ij", "ncs", "anccrs", "cws", "das", "qs", "ps")]
 
     names(twos) <- c(
-      "ij_eligibilities", "i_eligibilities",
+      "ij_eligibilities",
+      "i_eligibilities",
       "i_base_rate"
     )
     names(threes) <- c(
-      "ij_base_rate", "net_contingencies",
-      "anccrs", "causal_weights", "dopamines", "action_values",
+      "ij_base_rate",
+      "net_contingencies",
+      "anccrs",
+      "causal_weights",
+      "dopamines",
+      "action_values",
       "probabilities"
     )
 
     object@parameters <- parameters
     object@.last_experience <- experience
     object@.last_raw_results <- c(
-      twos, threes,
+      twos,
+      threes,
       list(representation_contingencies = psrcs)
     )
     object

@@ -10,6 +10,7 @@
 #' \item{.is_timed}{A logical indicating if the model is timed}
 #' \item{timing_parameters}{A list with timing parameters for timed models}
 #' \item{.exp_augmentation_fn}{A function to augment experiences}
+#' \item{.map_augmentation_fn}{A function to augment mappings}
 #' \item{.associations}{A character vector with associations output name}
 #' \item{.dnames_map}{A list with data names mapping for outputs}
 #' \item{.parse_generic_cols}{A character vector with generic columns to parse}
@@ -34,6 +35,7 @@ methods::setClass(
     .is_timed = "logical",
     timing_parameters = "list",
     .exp_augmentation_fn = "function",
+    .map_augmentation_fn = "function",
     .associations = "character",
     .dnames_map = "list",
     .parse_generic_cols = "character",
@@ -72,7 +74,8 @@ setGeneric("run", function(object, ...) standardGeneric("run")) # nocov
 #' @rdname CalmrModel-methods
 #' @export
 setMethod(
-  "run", "CalmrModel",
+  "run",
+  "CalmrModel",
   function(object, experience, mapping, timings, ...) {
     stop("`run` method not implemented for this model") # nocov
   }
@@ -84,7 +87,8 @@ setMethod(
 #' of the [CalmrModel-class] object.
 #' @rdname CalmrModel-methods
 methods::setMethod(
-  "parameters", "CalmrModel",
+  "parameters",
+  "CalmrModel",
   function(x) {
     if (length(x@parameters) == 0) {
       stop("Model parameters are not set. Use `parameters<-` to set them.")
@@ -98,7 +102,8 @@ methods::setMethod(
 #' @return `parameters()<-` sets the parameters of a [CalmrModel-class] object.
 #' @rdname CalmrModel-methods
 methods::setMethod(
-  "parameters<-", "CalmrModel",
+  "parameters<-",
+  "CalmrModel",
   function(x, value) {
     # assert the value is a list
     if (!is.list(value)) {
@@ -118,7 +123,8 @@ methods::setMethod(
 #' raw results of the [CalmrModel-class] object.
 #' @rdname CalmrModel-methods
 methods::setMethod(
-  "raw_results", "CalmrModel",
+  "raw_results",
+  "CalmrModel",
   function(object) {
     if (length(object@.last_raw_results) == 0) {
       stop("No raw results available. Run the model first.")
@@ -132,7 +138,8 @@ methods::setMethod(
 #' parsed results of the [CalmrModel-class] object.
 #' @rdname CalmrModel-methods
 methods::setMethod(
-  "parsed_results", "CalmrModel",
+  "parsed_results",
+  "CalmrModel",
   function(object) {
     if (length(object@.last_parsed_results) == 0) {
       stop("No parsed results available. Parse the model first.")
@@ -145,21 +152,21 @@ methods::setMethod(
 #' @return `show()` returns NULL (invisibly).
 #' @rdname CalmrModel-methods
 methods::setMethod(
-  "show", "CalmrModel",
+  "show",
+  "CalmrModel",
   function(object) {
     if (length(object@parameters) > 0) {
       par_text <- c(
         "-----------------------------\n",
         "Parameters:\n",
-        paste0(utils::capture.output(object@parameters),
-          collapse = "\n"
-        )
+        paste0(utils::capture.output(object@parameters), collapse = "\n")
       )
     } else {
       par_text <- c(
         "-----------------------------\n",
         "Default Parameters:\n",
-        paste0(utils::capture.output(object@default_parameters),
+        paste0(
+          utils::capture.output(object@default_parameters),
           collapse = "\n"
         )
       )
@@ -181,7 +188,8 @@ methods::setMethod(
 #' @return `parse()` returns [CalmrModel-class] with parsed results.
 #' @rdname CalmrModel-methods
 methods::setMethod(
-  "parse", "CalmrModel",
+  "parse",
+  "CalmrModel",
   function(object, outputs = object@outputs) {
     if (length(object@.last_raw_results) == 0) {
       stop("No results available. Run the model first.")
@@ -208,7 +216,8 @@ methods::setMethod(
 #' @return `plot()` returns a list of 'ggplot' plot objects.
 #' @rdname CalmrModel-methods
 setMethod(
-  "plot", "CalmrModel",
+  "plot",
+  "CalmrModel",
   function(x, type = NULL, ...) {
     # Assert type is valid
     model_plots <- .sanitize_outputs(type, x@outputs)
@@ -217,8 +226,7 @@ setMethod(
     # assert outputs are in aggregated results
     stopifnot(
       "Some outputs are not available in aggregated results.
-      Use aggregate on your experiment." =
-        all(model_plots %in% names(res))
+      Use aggregate on your experiment." = all(model_plots %in% names(res))
     )
 
     # make plots
@@ -227,8 +235,10 @@ setMethod(
       odat <- res[[p]]
       group <- unique(odat$group)
       plot_name <- sprintf(
-        "%s - %s (%s)", group,
-        .get_y_prettyname(p), x@model_name
+        "%s - %s (%s)",
+        group,
+        .get_y_prettyname(p),
+        x@model_name
       )
       # get plot
       plots[[plot_name]] <- x@.plots_map[[p]](odat, ...) +
@@ -259,7 +269,9 @@ setMethod("graph", "CalmrModel", function(x, ...) {
   group <- unique(weights$group)
   graph_name <- sprintf("%s - Associations (%s)", group, x@model_name)
   g <- calmr_model_graph(
-    weights[weights$group == group, ], ...
-  ) + ggplot2::labs(title = graph_name)
+    weights[weights$group == group, ],
+    ...
+  ) +
+    ggplot2::labs(title = graph_name)
   g
 })

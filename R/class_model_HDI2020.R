@@ -1,5 +1,6 @@
 #' @noRd
-methods::setClass("HDI2020",
+methods::setClass(
+  "HDI2020",
   representation(v = "matrix"),
   contains = "CalmrModel",
   prototype = methods::prototype(
@@ -14,6 +15,7 @@ methods::setClass("HDI2020",
     .internal_states = c("parameters", "v"),
     .is_timed = FALSE,
     .exp_augmentation_fn = NULL,
+    .map_augmentation_fn = NULL,
     .associations = "associations",
     .dnames_map = list(
       "activations" = c("s1"),
@@ -43,10 +45,11 @@ methods::setClass("HDI2020",
 )
 
 
-
 #' @rdname CalmrModel-methods
 setMethod(
-  "run", "HDI2020", function(object, experience, mapping, ...) {
+  "run",
+  "HDI2020",
+  function(object, experience, mapping, ...) {
     # assert the model has parameters
     .assert_has_parameters(object)
     parameters <- object@parameters
@@ -61,15 +64,13 @@ setMethod(
       v <- .expand_ss_weights(v, fsnames)
     }
     fsnames <- rownames(v)
-    vs <- array(NA,
+    vs <- array(
+      NA,
       dim = c(ntrials, dim(v)),
       dimnames = list(NULL, fsnames, fsnames)
     )
     rs <- vs
-    as <- array(NA,
-      dim = c(ntrials, nrow(v)),
-      dimnames = list(NULL, fsnames)
-    )
+    as <- array(NA, dim = c(ntrials, nrow(v)), dimnames = list(NULL, fsnames))
     combvs <- chainvs <- vector("list", ntrials)
 
     for (t in 1:ntrials) {

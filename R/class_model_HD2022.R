@@ -1,5 +1,6 @@
 #' @noRd
-methods::setClass("HD2022",
+methods::setClass(
+  "HD2022",
   representation(v = "matrix"),
   contains = "CalmrModel",
   prototype = methods::prototype(
@@ -14,6 +15,7 @@ methods::setClass("HD2022",
     .internal_states = c("parameters", "v"),
     .is_timed = FALSE,
     .exp_augmentation_fn = NULL,
+    .map_augmentation_fn = NULL,
     .associations = "associations",
     .dnames_map = list(
       "activations" = c("s1"),
@@ -45,7 +47,9 @@ methods::setClass("HD2022",
 
 #' @rdname CalmrModel-methods
 setMethod(
-  "run", "HD2022", function(object, experience, mapping, ...) {
+  "run",
+  "HD2022",
+  function(object, experience, mapping, ...) {
     # assert the model has parameters
     .assert_has_parameters(object)
     parameters <- object@parameters
@@ -60,20 +64,19 @@ setMethod(
       v <- .expand_ss_weights(v, fsnames)
     }
     fsnames <- rownames(v)
-    vs <- array(NA,
+    vs <- array(
+      NA,
       dim = c(ntrials, dim(v)),
       dimnames = list(NULL, fsnames, fsnames)
     )
     rs <- vs
-    as <- array(NA,
-      dim = c(ntrials, nrow(v)),
-      dimnames = list(NULL, fsnames)
-    )
+    as <- array(NA, dim = c(ntrials, nrow(v)), dimnames = list(NULL, fsnames))
     combvs <- chainvs <- vector("list", ntrials)
 
     alphas_avg <- tapply(
       parameters$alphas,
-      mapping$nomi2func, mean
+      mapping$nomi2func,
+      mean
     ) # average saliencies
 
     for (t in 1:ntrials) {
@@ -88,7 +91,8 @@ setMethod(
 
       # compute combV for all stimuli
       combV <- .combV(
-        v = v, pre_func = fstims,
+        v = v,
+        pre_func = fstims,
         post_func = fsnames
       )
 

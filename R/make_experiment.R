@@ -33,17 +33,20 @@
 #' @export
 
 make_experiment <- function(
-    design,
-    model,
-    parameters = NULL,
-    timings = NULL,
-    iterations = 1,
-    miniblocks = TRUE,
-    seed = NULL,
-    .callback_fn = NULL,
-    ...) {
+  design,
+  model,
+  parameters = NULL,
+  timings = NULL,
+  iterations = 1,
+  miniblocks = TRUE,
+  seed = NULL,
+  .callback_fn = NULL,
+  ...
+) {
   # assert design is parsed
   design <- .assert_parsed_design(design)
+  # augment mapping if necessary
+  design@mapping <- .augment_mapping(design, model = model, ...)
   # get group names
   group_names <- design@raw_design[, 1]
   # assert user passed only one model
@@ -51,38 +54,47 @@ make_experiment <- function(
   # assert model
   model <- .assert_model(model)
   # assert model parameters
-  parameters <- .assert_parameters(parameters,
-    model = model, design = design
-  )
+  parameters <- .assert_parameters(parameters, model = model, design = design)
   # assert timing parameters
   if (model %in% supported_timed_models()) {
-    timings <- .assert_timings(timings,
-      design = design, model
-    )
+    timings <- .assert_timings(timings, design = design, model)
   }
+
+  # augment mapping if necessary
 
   # build the experiences for the experiment
   pb <- progressr::progressor(iterations)
   .parallel_standby(pb) # print parallel backend message
   pb(amount = 0, message = "Building experiment")
   allexps <- .with_seed(seed, {
-    future.apply::future_sapply(seq_len(iterations), function(x) {
-      if (!is.null(.callback_fn)) .callback_fn() # nocov
-      exper <- .build_experiment(
-        design = design,
-        model = model,
-        iterations = iterations,
-        miniblocks = miniblocks,
-        ...
-      )
-      # augment experience if necessary
-      exper <- .augment_experience(exper,
-        model = model, design = design,
-        parameters = parameters, timings = timings, ...
-      )
-      pb("Building experiment")
-      exper
-    }, simplify = FALSE, future.seed = TRUE)
+    future.apply::future_sapply(
+      seq_len(iterations),
+      function(x) {
+        if (!is.null(.callback_fn)) {
+          .callback_fn()
+        } # nocov
+        exper <- .build_experiment(
+          design = design,
+          model = model,
+          iterations = iterations,
+          miniblocks = miniblocks,
+          ...
+        )
+        # augment experience if necessary
+        exper <- .augment_experience(
+          exper,
+          model = model,
+          design = design,
+          parameters = parameters,
+          timings = timings,
+          ...
+        )
+        pb("Building experiment")
+        exper
+      },
+      simplify = FALSE,
+      future.seed = TRUE
+    )
   })
 
   # unnest once
@@ -90,26 +102,27 @@ make_experiment <- function(
   # hack timings
   timings <- if (is.null(timings)) list() else timings
   # make parameters
-  allpars <- stats::setNames(rep(
-    list(parameters),
-    length(group_names)
-  ), group_names)
+  allpars <- stats::setNames(
+    rep(
+      list(parameters),
+      length(group_names)
+    ),
+    group_names
+  )
   # repeat group labels
   allgroups <- rep(group_names, iterations)
   # set iteration numbers
   alliters <- rep(seq_len(iterations), each = length(group_names))
   # make models
-  allmodels <- replicate(length(allexps),
-    methods::new(model),
-    simplify = FALSE
-  )
+  allmodels <- replicate(length(allexps), methods::new(model), simplify = FALSE)
   # set parameters for the models
   for (i in seq_along(allmodels)) {
     allmodels[[i]]@parameters <- allpars[[allgroups[i]]]
   }
 
   # return experiment
-  methods::new("CalmrExperiment",
+  methods::new(
+    "CalmrExperiment",
     design = design,
     model = model,
     groups = group_names,
@@ -125,8 +138,13 @@ make_experiment <- function(
 
 # general function to build experiment
 .build_experiment <- function(
-    design, model, iterations, miniblocks,
-    .callback_fn = NULL, ...) {
+  design,
+  model,
+  iterations,
+  miniblocks,
+  .callback_fn = NULL,
+  ...
+) {
   # sample trials
   des <- design@design
   samples <- lapply(des, function(x) {
@@ -135,10 +153,13 @@ make_experiment <- function(
     }
     samps <- do.call(
       .sample_trials,
-      c(x$phase_info$general_info, list(
-        masterlist = design@mapping$trial_names,
-        miniblocks = miniblocks
-      ))
+      c(
+        x$phase_info$general_info,
+        list(
+          masterlist = design@mapping$trial_names,
+          miniblocks = miniblocks
+        )
+      )
     )
     c(list(model = model, group = x$group, phase = x$phase), samps)
   })
@@ -154,9 +175,14 @@ make_experiment <- function(
 }
 
 .sample_trials <- function(
-    trial_names, is_test,
-    trial_repeats, randomize,
-    miniblocks, masterlist, ...) {
+  trial_names,
+  is_test,
+  trial_repeats,
+  randomize,
+  miniblocks,
+  masterlist,
+  ...
+) {
   block_size <- 1
   # do miniblocks if necessary
   if (length(trial_repeats) > 1 && miniblocks) {
@@ -208,8 +234,13 @@ make_experiment <- function(
 }
 
 .augment_experience <- function(
-    exper, model,
-    design, parameters, timings, ...) {
+  exper,
+  model,
+  design,
+  parameters,
+  timings,
+  ...
+) {
   modobj <- methods::new(model)
   if (!is.null(modobj@.exp_augmentation_fn)) {
     exper <- do.call(
@@ -225,20 +256,28 @@ make_experiment <- function(
       )
     )
   }
-
-
-  # if (model == "ANCCR") {
-  #   exper <- .anccrize_experience(
-  #     exper, design,
-  #     parameters, timings, ...
-  #   )
-  # }
-  # if (model == "TD") {
-  #   exper <- .tdrize_experience(
-  #     exper, design, parameters, timings, ...
-  #   )
-  # }
   exper
+}
+
+.augment_mapping <- function(
+  design,
+  model,
+  ...
+) {
+  mapping <- design@mapping
+  modobj <- methods::new(model)
+  if (!is.null(modobj@.map_augmentation_fn)) {
+    mapping <- do.call(
+      modobj@.map_augmentation_fn,
+      c(
+        list(
+          design@mapping
+        ),
+        list(...)
+      )
+    )
+  }
+  mapping
 }
 
 # function to return the gcd

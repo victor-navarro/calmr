@@ -1,5 +1,6 @@
 #' @noRd
-methods::setClass("MAC1975",
+methods::setClass(
+  "MAC1975",
   representation(v = "matrix"),
   contains = "CalmrModel",
   prototype = methods::prototype(
@@ -8,18 +9,31 @@ methods::setClass("MAC1975",
     parameters = list(),
     default_parameters = list(
       name = c(
-        "alphas", "min_alphas", "max_alphas",
-        "betas_on", "betas_off", "lambdas", "thetas", "gammas"
+        "alphas",
+        "min_alphas",
+        "max_alphas",
+        "betas_on",
+        "betas_off",
+        "lambdas",
+        "thetas",
+        "gammas"
       ),
       default_value = c(0.4, 0.1, 1.0, 0.4, 0.4, 1, .2, 0.3),
       is_global = c(
-        FALSE, FALSE, FALSE,
-        FALSE, FALSE, FALSE, FALSE, FALSE
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE,
+        FALSE
       )
     ),
     .internal_states = c("parameters", "v"),
     .is_timed = FALSE,
     .exp_augmentation_fn = NULL,
+    .map_augmentation_fn = NULL,
     .associations = "associations",
     .dnames_map = list(
       "responses" = c("s1", "s2"),
@@ -46,7 +60,9 @@ methods::setClass("MAC1975",
 
 #' @rdname CalmrModel-methods
 setMethod(
-  "run", "MAC1975", function(object, experience, mapping, ...) {
+  "run",
+  "MAC1975",
+  function(object, experience, mapping, ...) {
     # assert the model has parameters
     .assert_has_parameters(object)
     parameters <- object@parameters
@@ -68,11 +84,13 @@ setMethod(
       v <- .expand_ss_weights(v, stim_names)
     }
     stim_names <- rownames(v)
-    vs <- rs <- array(NA,
+    vs <- rs <- array(
+      NA,
       dim = c(ntrials, dim(v)),
       dimnames = list(NULL, stim_names, stim_names)
     )
-    as <- array(NA,
+    as <- array(
+      NA,
       dim = c(ntrials, nrow(v)),
       dimnames = list(NULL, stim_names)
     )
@@ -119,7 +137,6 @@ setMethod(
           # populate lambdas
           plambdas[pnominals] <- parameters$lambdas[pnominals]
 
-
           # get period onehot stimuli
           p_ohs <- mapping$period_ohs[[tn]][[p]]
           # gather onehot stimuli for both periods
@@ -140,21 +157,24 @@ setMethod(
           # pool it twice (once for each predictor, once for all i
           # but the predictor) and then sweeps each entry
           # with the lambda for each j.
-          alphasd <- parameters$thetas * p_ohs *
+          alphasd <- parameters$thetas *
+            p_ohs *
             rowSums(
-              abs(t((plambdas - t(pe) %*% nsmat) * parameters$gammas))
-              - abs(t((plambdas - t(pe)) * parameters$gammas))
+              abs(t((plambdas - t(pe) %*% nsmat) * parameters$gammas)) -
+                abs(t((plambdas - t(pe)) * parameters$gammas))
             )
           parameters$alphas <- parameters$alphas + alphasd
           # apply lower limit on parameters$alphas
           parameters$alphas[] <- sapply(
-            seq_len(length(stim_names)), function(i) {
+            seq_len(length(stim_names)),
+            function(i) {
               max(parameters$min_alphas[i], parameters$alphas[i])
             }
           )
           # apply upper limit on parameters$alphas
           parameters$alphas[] <- sapply(
-            seq_len(length(stim_names)), function(i) {
+            seq_len(length(stim_names)),
+            function(i) {
               min(parameters$max_alphas[i], parameters$alphas[i])
             }
           )

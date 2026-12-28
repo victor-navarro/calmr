@@ -16,22 +16,31 @@
 #' For o, entry i,k,j represents the operator switch
 #' between stimulus i and comparator k with respect to stimulus j.
 #' @noRd
-methods::setClass("SM2007",
+methods::setClass(
+  "SM2007",
   representation(
-    v = "matrix", o = "array"
+    v = "matrix",
+    o = "array"
   ),
   contains = "CalmrModel",
   prototype = methods::prototype(
     model_name = "SM2007",
     outputs = c(
-      "activations", "associations",
-      "relative_activations", "operator_switches"
+      "activations",
+      "associations",
+      "relative_activations",
+      "operator_switches"
     ),
     parameters = list(),
     default_parameters = list(
       name = c(
-        "alphas", "lambdas", "omegas", "rhos",
-        "gammas", "taus", "order"
+        "alphas",
+        "lambdas",
+        "omegas",
+        "rhos",
+        "gammas",
+        "taus",
+        "order"
       ),
       default_value = c(0.4, 1, 0.2, 1, 1, 0.2, 1),
       is_global = c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, TRUE)
@@ -39,6 +48,7 @@ methods::setClass("SM2007",
     .internal_states = c("parameters", "v", "o"),
     .is_timed = FALSE,
     .exp_augmentation_fn = NULL,
+    .map_augmentation_fn = NULL,
     .associations = "associations",
     .dnames_map = list(
       "activations" = c("s1", "s2"),
@@ -74,9 +84,16 @@ methods::setClass("SM2007",
 #' @param debug A logical to print debugging messages.
 #' @param comparator_func The function for the comparator process.
 setMethod(
-  "run", "SM2007", function(object, experience,
-                            mapping, debug = FALSE,
-                            comparator_func = .witnauer_comparator_proc, ...) {
+  "run",
+  "SM2007",
+  function(
+    object,
+    experience,
+    mapping,
+    debug = FALSE,
+    comparator_func = .witnauer_comparator_proc,
+    ...
+  ) {
     # assert the model has parameters
     .assert_has_parameters(object)
     parameters <- object@parameters
@@ -105,19 +122,23 @@ setMethod(
     do <- o # deltas for o
     stim_names <- rownames(v)
 
-    vs <- array(NA,
+    vs <- array(
+      NA,
       dim = c(ntrials, dim(v)),
       dimnames = list(NULL, stim_names, stim_names)
     )
-    act <- relact <- array(NA,
+    act <- relact <- array(
+      NA,
       dim = dim(v),
       dimnames = list(stim_names, stim_names)
     )
-    acts <- relacts <- array(NA,
+    acts <- relacts <- array(
+      NA,
       dim = c(ntrials, dim(v)),
       dimnames = list(NULL, stim_names, stim_names)
     )
-    os <- array(NA,
+    os <- array(
+      NA,
       dim = c(ntrials, dim(o)),
       dimnames = list(NULL, stim_names, stim_names, stim_names)
     )
@@ -132,8 +153,10 @@ setMethod(
 
       # generate activations
       act <- t(
-        t(oh_fstims * v) + oh_fstims *
-          parameters$rhos * parameters$alphas
+        t(oh_fstims * v) +
+          oh_fstims *
+            parameters$rhos *
+            parameters$alphas
       )
 
       # do comparisons/generate relative activations
@@ -142,10 +165,15 @@ setMethod(
       absent <- setdiff(stim_names, present)
       for (j in absent) {
         for (i in present) {
-          if (debug) message("\nActivating ", j, " via ", i, "\n\n")
+          if (debug) {
+            message("\nActivating ", j, " via ", i, "\n\n")
+          }
           relact[i, j] <- comparator_func(
-            act = act, i = i, j = j,
-            K = stim_names, o = o,
+            act = act,
+            i = i,
+            j = j,
+            K = stim_names,
+            o = o,
             gammas = parameters$gammas,
             order = parameters$order,
             debug = debug
@@ -182,9 +210,10 @@ setMethod(
 
         # get weakening deltas
         dw <- t(
-          t(oh_fstims * v) * as.numeric(!oh_fstims) *
-            -parameters$omegas
-        ) * oh_fstims * talphas
+          t(oh_fstims * v) * as.numeric(!oh_fstims) * -parameters$omegas
+        ) *
+          oh_fstims *
+          talphas
 
         dv <- ds + dw
         diag(dv) <- 0
@@ -195,8 +224,11 @@ setMethod(
           for (j in stim_names) {
             d <- 1 - o[i, , j]
             if (!v[i, j]) {
-              d <- d * parameters$taus[j] *
-                parameters$alphas[i] * v[i, ] * v[, j]
+              d <- d *
+                parameters$taus[j] *
+                parameters$alphas[i] *
+                v[i, ] *
+                v[, j]
             }
             do[i, , j] <- d
           }

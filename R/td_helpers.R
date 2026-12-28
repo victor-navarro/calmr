@@ -1,21 +1,26 @@
 # all arguments for this come from .build_experiment
 .tdrize_experience <- function(
-    exper, design, parameters, timings,
-    log_fn = .td_logs, ...) {
+  exper,
+  design,
+  parameters,
+  timings,
+  log_fn = .td_logs,
+  ...
+) {
   # Uses the vanilla experience to create time logs
   lapply(exper, function(g) {
-    log_fn(g,
-      design = design,
-      parameters = parameters,
-      timings = timings, ...
-    )
+    log_fn(g, design = design, parameters = parameters, timings = timings, ...)
   })
 }
 
 .td_logs <- function(
-    experience, design,
-    parameters, timings,
-    debug = FALSE, ...) {
+  experience,
+  design,
+  parameters,
+  timings,
+  debug = FALSE,
+  ...
+) {
   mapping <- design@mapping
   rownames(experience) <- NULL
   # Initialize eventlog
@@ -34,7 +39,8 @@
         new_ts <- min(
           with(timings$trial_ts, max_ITI[trial == trial_name]),
           stats::rexp(
-            1, 1 / with(timings$trial_ts, mean_ITI[trial == trial_name])
+            1,
+            1 / with(timings$trial_ts, mean_ITI[trial == trial_name])
           )
         )
       } else {
@@ -44,14 +50,16 @@
           with(
             timings$trial_ts,
             mean_ITI[trial == trial_name]
-          ) * 0.8
+          ) *
+            0.8
       }
     }
     running_time <- running_time + new_ts
     for (p in seq_along(period_funcs)) {
       eventlog <- rbind(
         eventlog,
-        data.frame(experience[ti, ],
+        data.frame(
+          experience[ti, ],
           stimulus = period_funcs[[p]],
           time = running_time,
           rtime = .round_t(running_time, timings$time_resolution),
@@ -102,23 +110,32 @@
   # calculate all but one ITI
   itis <- starts[-1] - ends[-length(ends)]
   # get last trial type
-  itis <- c(itis, sum(timings$trial_ts[
-    timings$trial_ts$trial == utils::tail(eventlog, 1)$tn,
-    c("post_trial_delay", "mean_ITI")
-  ]))
+  itis <- c(
+    itis,
+    sum(timings$trial_ts[
+      timings$trial_ts$trial == utils::tail(eventlog, 1)$tn,
+      c("post_trial_delay", "mean_ITI")
+    ])
+  )
   eventlog$iti <- itis[eventlog$trial]
 
   # calculate bins
-  eventlog$b_from <- unlist(with(eventlog, lapply(unique(trial), function(tr) {
-    rts <- rtime[trial == tr]
-    (rts - min(rts)) / timings$time_resolution + 1
-  })))
+  eventlog$b_from <- unlist(with(
+    eventlog,
+    lapply(unique(trial), function(tr) {
+      rts <- rtime[trial == tr]
+      (rts - min(rts)) / timings$time_resolution + 1
+    })
+  ))
 
-  eventlog$b_to <- unlist(with(eventlog, lapply(unique(trial), function(tr) {
-    rts <- rtime[trial == tr]
-    durs <- duration[trial == tr]
-    (rts - min(rts) + durs) / timings$time_resolution
-  })))
+  eventlog$b_to <- unlist(with(
+    eventlog,
+    lapply(unique(trial), function(tr) {
+      rts <- rtime[trial == tr]
+      durs <- duration[trial == tr]
+      (rts - min(rts) + durs) / timings$time_resolution
+    })
+  ))
 
   row.names(eventlog) <- NULL
   eventlog
