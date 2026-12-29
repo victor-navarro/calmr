@@ -67,7 +67,6 @@ setMethod(
     ev <- object@ev
     iv <- object@iv
 
-    # Instead of stimulus names, we use the stimulus combinations found in the design
     if (!nrow(ev)) {
       ev <- .gen_ss_weights(stim_names)
     } else {
@@ -81,6 +80,10 @@ setMethod(
     }
 
     stim_names <- rownames(ev)
+
+    # Calculate the generalization weights
+    gw <- .get_pearce_similarities(mapping$nomi_conf_to_elem, parameters$rhos)
+
     browser()
 
     rs <- array(

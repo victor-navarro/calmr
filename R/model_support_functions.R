@@ -195,7 +195,7 @@
 }
 
 #### Mappings ####
-
+# Converts element-level mapping to configural-level mapping
 .elem_to_config_mapping <- function(mapping) {
   # we get the period nominals/functionals first
   pfuncs <- .period_compounds(mapping$period_functionals)
@@ -219,6 +219,23 @@
   trial_onehots <- lapply(tfuncs, function(t) {
     .one_hot(unique(unlist(t)), stimnames = ufunc)
   })
+
+  # add configural to element mapping (functional)
+  fconf2elem <- list()
+  nconf2elem <- list()
+  for (t in seq_along(pfuncs)) {
+    for (p in seq_along(pfuncs[[t]])) {
+      fcon <- names(pfuncs[[t]][p])
+      ncon <- names(pnomis[[t]][p])
+      if (!(fcon %in% fconf2elem)) {
+        fconf2elem[[fcon]] <- mapping$period_functionals[[t]][[p]]
+      }
+      if (!(ncon %in% nconf2elem)) {
+        nconf2elem[[ncon]] <- mapping$period_nominals[[t]][[p]]
+      }
+    }
+  }
+
   # overwrite
   mapping$unique_functional_stimuli <- ufunc
   mapping$unique_nominal_stimuli <- unomi
@@ -228,10 +245,12 @@
   mapping$trial_nominals <- tnomis
   mapping$period_ohs <- period_onehots
   mapping$trial_ohs <- trial_onehots
+  mapping$func_conf_to_elem <- fconf2elem
+  mapping$nomi_conf_to_elem <- nconf2elem
 
   mapping
 }
-
+# Helper for the function above
 .period_compounds <- function(period_stim) {
   lapply(period_stim, function(trial) {
     lapply(trial, function(period) {
@@ -239,6 +258,36 @@
     })
   })
 }
+
+# Convenience function to get all similarities in a design's mapping
+.get_pearce_similarities <- function(map, rhos) {
+  # Note: Rhos are stimulus based, and meant to represent how many stimulus elements corresponding to each element of a configural cue are active at any time.
+  stims <- names(map)
+  nstim <- length(stims)
+
+  sims <- array(0, dim = c(nstim, nstim), dimnames = list(stims, stims))
+  for (i in stims) {
+    for (j in stims) {
+      if (i != j) {
+        comel <- intersect(map[[i]], map[[j]])
+        sims[i, j] <- .pearce_similarity(
+          sum(rhos[comel]),
+          sum(rhos[map[[i]]]),
+          sum(rhos[map[[j]]])
+        )
+      } else {
+        sims[i, j] <- 1
+      }
+    }
+  }
+  sims
+}
+
+# Pearce 1987 similarity function; helper for the function above.s
+.pearce_similarity <- function(p_com, p_i, p_j) {
+  p_com / p_i * p_com / p_j
+}
+
 
 #### Unused ####
 # Softmax function
