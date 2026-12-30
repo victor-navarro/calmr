@@ -196,7 +196,8 @@
 
 #### Mappings ####
 # Converts element-level mapping to configural-level mapping
-.elem_to_config_mapping <- function(mapping) {
+.elem_to_config_mapping <- function(design) {
+  mapping <- design@mapping
   # we get the period nominals/functionals first
   pfuncs <- .period_compounds(mapping$period_functionals)
   pnomis <- .period_compounds(mapping$period_nominals)
@@ -247,8 +248,8 @@
   mapping$trial_ohs <- trial_onehots
   mapping$func_conf_to_elem <- fconf2elem
   mapping$nomi_conf_to_elem <- nconf2elem
-
-  mapping
+  design@mapping <- mapping
+  design
 }
 # Helper for the function above
 .period_compounds <- function(period_stim) {
@@ -260,23 +261,20 @@
 }
 
 # Convenience function to get all similarities in a design's mapping
-.get_pearce_similarities <- function(map, rhos) {
+.get_pearce_similarities <- function(rhos) {
   # Note: Rhos are stimulus based, and meant to represent how many stimulus elements corresponding to each element of a configural cue are active at any time.
-  stims <- names(map)
+  stims <- rownames(rhos)
   nstim <- length(stims)
 
   sims <- array(0, dim = c(nstim, nstim), dimnames = list(stims, stims))
   for (i in stims) {
     for (j in stims) {
       if (i != j) {
-        comel <- intersect(map[[i]], map[[j]])
         sims[i, j] <- .pearce_similarity(
-          sum(rhos[comel]),
-          sum(rhos[map[[i]]]),
-          sum(rhos[map[[j]]])
+          rhos[i, j],
+          rhos[i, i],
+          rhos[j, j]
         )
-      } else {
-        sims[i, j] <- 1
       }
     }
   }
@@ -286,6 +284,38 @@
 # Pearce 1987 similarity function; helper for the function above.s
 .pearce_similarity <- function(p_com, p_i, p_j) {
   p_com / p_i * p_com / p_j
+}
+
+# Parameter augmentation function for the PEA1987 model
+.pearce_parameters <- function(parameters, design, model) {
+  # Basic parameter parsing asks whether the parameter is stimulus-based or global
+  # But, all stimulus-based parameters assume elemental representation
+  # This function parses the design into configural compounds
+  # And then sets simple activations based on the elemental representations of the stimuli
+  design <- .assert_parsed_design(design)
+  design <- .elem_to_config_mapping(design)
+
+  stims <- design@mapping$unique_nominal_stimuli
+  for (par in c("betas", "lambdas")) {
+    parameters[[par]] <- setNames(
+      rep(parameters[[par]][1], length(stims)),
+      stims
+    )
+  }
+  # and now we calculate the rhos based on elemental representations of the compounds
+  rhos <- array(
+    NA,
+    dim = c(length(stims), length(stims)),
+    dimnames = list(stims, stims)
+  )
+  map <- design@mapping$nomi_conf_to_elem
+  for (i in stims) {
+    for (j in stims) {
+      rhos[i, j] <- length(intersect(map[[i]], map[[j]]))
+    }
+  }
+  parameters$rhos <- rhos
+  parameters
 }
 
 

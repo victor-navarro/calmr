@@ -10,7 +10,8 @@
 #' \item{.is_timed}{A logical indicating if the model is timed}
 #' \item{timing_parameters}{A list with timing parameters for timed models}
 #' \item{.exp_augmentation_fn}{A function to augment experiences}
-#' \item{.map_augmentation_fn}{A function to augment mappings}
+#' \item{.des_augmentation_fn}{A function to augment mappings}
+#' \item{.par_augmentation_fn}{A function to augment parameters}
 #' \item{.associations}{A character vector with associations output name}
 #' \item{.dnames_map}{A list with data names mapping for outputs}
 #' \item{.parse_generic_cols}{A character vector with generic columns to parse}
@@ -35,7 +36,7 @@ methods::setClass(
     .is_timed = "logical",
     timing_parameters = "list",
     .exp_augmentation_fn = "function",
-    .map_augmentation_fn = "function",
+    .des_augmentation_fn = "function",
     .associations = "character",
     .dnames_map = "list",
     .parse_generic_cols = "character",

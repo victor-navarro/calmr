@@ -37,7 +37,12 @@ get_parameters <- function(design, model) {
     }
   }
 
-  c(stim_pars, global_pars)
+  all_pars <- c(stim_pars, global_pars)
+
+  # a hack to manipulate parameters based on a specific model
+  all_pars <- .augment_parameters(all_pars, design, model)
+
+  all_pars
 }
 
 .named_pars <- function(name, default_value, stimuli, ...) {
@@ -47,4 +52,12 @@ get_parameters <- function(design, model) {
     pars[[name[i]]] <- stats::setNames(rep(default_value[i], n), stimuli)
   }
   pars
+}
+
+.augment_parameters <- function(parameters, design, model) {
+  modobj <- methods::new(model)
+  if (!is.null(modobj@.par_augmentation_fn)) {
+    parameters <- modobj@.par_augmentation_fn(parameters, design, model)
+  }
+  parameters
 }

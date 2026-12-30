@@ -23,7 +23,8 @@ methods::setClass(
     .internal_states = c("parameters", "ev", "iv"),
     .is_timed = FALSE,
     .exp_augmentation_fn = NULL,
-    .map_augmentation_fn = .elem_to_config_mapping,
+    .des_augmentation_fn = .elem_to_config_mapping,
+    .par_augmentation_fn = .pearce_parameters,
     .associations = "associations",
     .dnames_map = list(
       "associations" = c("s1", "s2"),
@@ -62,7 +63,7 @@ setMethod(
 
     # data initialization
     ntrials <- length(experience$tp)
-    stim_names <- mapping$unique_nominal_stimuli
+    stim_names <- mapping$conf_unique_nominal_stimuli
 
     ev <- object@ev
     iv <- object@iv
@@ -82,21 +83,11 @@ setMethod(
     stim_names <- rownames(ev)
 
     # Calculate the generalization weights
-    gw <- .get_pearce_similarities(mapping$nomi_conf_to_elem, parameters$rhos)
+    gw <- .get_pearce_similarities(parameters$rhos)
 
     browser()
 
-    rs <- array(
-      NA,
-      dim = c(ntrials, dim(ev)),
-      dimnames = list(NULL, stim_names, stim_names)
-    )
-    ps <- array(
-      NA,
-      dim = c(ntrials, nrow(ev)),
-      dimnames = list(NULL, stim_names)
-    )
-    evs <- ivs <- array(
+    evs <- ivs <- res <- ris <- rs <- array(
       NA,
       dim = c(ntrials, dim(ev)),
       dimnames = list(NULL, stim_names, stim_names)
@@ -106,42 +97,50 @@ setMethod(
       # get pointers
       tn <- experience$tn[t]
       # get nominal, and onehot stimuli
-      oh_fstims <- mapping$trial_ohs[[tn]]
+      oh_fstims <- mapping$conf_trial_ohs[[tn]]
 
       # generate responses
-      r <- (ev * oh_fstims) - (iv * oh_fstims)
+      ev[] <- rnorm(prod(dim(ev)))
+      diag(ev) <- 0
+      # response is net direct and generalised expectations
+      re <- ev * oh_fstims + (gw %*% ev) * oh_fstims
+      ri <- iv * oh_fstims + (gw %*% iv) * oh_fstims
+      r <- re - ri
 
       # save data
       evs[t, , ] <- ev
       ivs[t, , ] <- iv
-      ps[t, ] <- parameters$alphas
+      res[t, , ] <- re
+      ris[t, , ] <- ri
       rs[t, , ] <- r
 
       # learn if we need to
       if (!experience$is_test[t]) {
         # we maintain the directionality of learning
-        trial_periods <- length(mapping$period_functionals[[tn]])
+        trial_periods <- length(mapping$conf_period_functionals[[tn]])
+
         for (p in seq_len(trial_periods)) {
           p2 <- min(p + 1, trial_periods) # clamp
           # gather the nominals for the periods
           pnominals <- union(
-            mapping$period_nominals[[tn]][[p]],
-            mapping$period_nominals[[tn]][[p2]]
+            mapping$conf_period_nominals[[tn]][[p]],
+            mapping$conf_period_nominals[[tn]][[p2]]
           )
 
           # set parameters for learning
-          plambdas <-
+          plambdas <- pbetas <-
             stats::setNames(rep(0, length(stim_names)), stim_names)
-          # populate lambdas
-          plambdas[mapping$nomi2func[pnominals]] <-
-            parameters$lambdas[pnominals]
-
+          browser()
+          plambdas[pnominals] <- parameters$lambdas[pnominals]
+          pbetas[pnominals] <- parameters$betas_ex[pnominals]
           # get period onehot stimuli
-          p_ohs <- mapping$period_ohs[[tn]][[p]]
+          p_ohs <- mapping$conf_period_ohs[[tn]][[p]]
 
           # calculate period expectation
           pee <- p_ohs %*% ev
           pie <- p_ohs %*% iv
+          ev * oh_fstims + (gw %*% ev) * oh_fstims
+
           pne <- pee - pie # net
 
           # association deltas

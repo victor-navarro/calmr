@@ -63,7 +63,8 @@ methods::setClass(
       )
     ),
     .exp_augmentation_fn = .tdrize_experience,
-    .map_augmentation_fn = NULL,
+    .des_augmentation_fn = NULL,
+    .par_augmentation_fn = NULL,
     .associations = "associations",
     .dnames_map = list(
       "associations" = c("s1", "s2", "t_bin", "value"),

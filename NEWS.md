@@ -3,11 +3,12 @@ Support for custom timed models required expansion of the `CalmrModel` class in 
 
 * Major changes:
     * Added `PEA1987` model, implementing Pearce's configural model.
-    * Class `CalmrModel` gets four new slots:
+    * Class `CalmrModel` gets five new slots:
         - `timing_parameters`: A list with `global`, `trial`, `period`, and `transition` parameters. Only required for timed models.
-        - `.exp_augmentation_fn`: A function to augment model experience with additional information. Currently only required for timed models; optional for other models.
-        - `.map_augmentation_fn`: A function to augment design mappings with additional information. Currently only required for the `PEA1987` model; optional for other models.
-        - `parse_generic_cols`: A concatenation of characters with the name of the columns to resolve trial ties for generic trial data (i.e., when there are 2+ unique entries per trial; e.g., for ANCCR).
+        - `.exp_augmentation_fn`: An optional function to augment model experience with additional information. Currently only used in timed models.
+        - `.des_augmentation_fn`: An optional function to augment design mappings with additional information. Currently only used by the `PEA1987` model.
+        - `.par_augmentation_fn`: An optional function to augment model parameters. Currently only used by the `PEA1987` model.
+        - `parse_generic_cols`: A concatenation of characters with the name of the columns to resolve trial ties for generic trial data (i.e., when there are 2+ unique entries per trial; e.g., ANCCR).
 
 * Minor changes:
     * Removed fill label (unused and raising warnings)

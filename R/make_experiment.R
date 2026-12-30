@@ -45,8 +45,8 @@ make_experiment <- function(
 ) {
   # assert design is parsed
   design <- .assert_parsed_design(design)
-  # augment mapping if necessary
-  design@mapping <- .augment_mapping(design, model = model, ...)
+  # augment design if necessary
+  design <- .augment_design(design, model = model, ...)
   # get group names
   group_names <- design@raw_design[, 1]
   # assert user passed only one model
@@ -259,25 +259,24 @@ make_experiment <- function(
   exper
 }
 
-.augment_mapping <- function(
+.augment_design <- function(
   design,
   model,
   ...
 ) {
-  mapping <- design@mapping
   modobj <- methods::new(model)
-  if (!is.null(modobj@.map_augmentation_fn)) {
-    mapping <- do.call(
-      modobj@.map_augmentation_fn,
+  if (!is.null(modobj@.des_augmentation_fn)) {
+    design <- do.call(
+      modobj@.des_augmentation_fn,
       c(
         list(
-          design@mapping
+          design
         ),
         list(...)
       )
     )
   }
-  mapping
+  design
 }
 
 # function to return the gcd
