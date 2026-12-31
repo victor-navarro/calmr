@@ -20,9 +20,9 @@ model_parameters("RW1972")
 
 | Name | Symbol | Description |
 |:----|:----:|:---|
-|alphas|$\alpha$|Learning rate for presented stimulus|
-|betas_on, betas_off|$\beta_{on},\beta_{off}$|Intensity of presented and absent target|
-|lambdas|$\lambda$|Maximum learning supported by target|
+|alphas|$\alpha$|Learning rate for the present stimulus|
+|betas_on, betas_off|$\beta_{on},\beta_{off}$|Intensity of the present and absent target|
+|lambdas|$\lambda$|Maximum learning supported by the target|
 
 #### [MAC1975](MAC1975.html)
 
@@ -32,12 +32,12 @@ model_parameters("MAC1975")
 
 | Name | Symbol | Description |
 |:----|:----:|:---|
-|alphas|$\alpha$|Starting associability (learning rate) for presented stimulus|
-|min_alphas, max_alphas|$\alpha_{min}, \alpha_{max}$|Minimum and maximum associability for stimulus|
-|betas_on, betas_off|$\beta_{on},\beta_{off}$|Intensity of presented and absent target|
-|lambdas|$\lambda$|Maximum learning supported by target|
-|thetas|$\theta$|Attentional learning rate parameter for stimulus|
-|gammas|$\gamma$|Attentional learning weight for stimulus|
+|alphas|$\alpha$|Starting associability (learning rate) for the present stimulus|
+|min_alphas, max_alphas|$\alpha_{min}, \alpha_{max}$|Minimum and maximum associability for the stimulus|
+|betas_on, betas_off|$\beta_{on},\beta_{off}$|Intensity of the present and absent target|
+|lambdas|$\lambda$|Maximum learning supported by the target|
+|thetas|$\theta$|Attentional learning rate parameter for the stimulus|
+|gammas|$\gamma$|Attentional learning weight for the stimulus|
 
 #### [PKH1982](PKH1982.html)
 
@@ -47,12 +47,24 @@ model_parameters("PKH1982")
 
 | Name | Symbol | Description |
 |:----|:----:|:---|
-|alphas|$\alpha$|Learning rate for presented stimulus|
-|min_alphas, max_alphas|$\alpha_{min}, \alpha_{max}$|Minimum and maximum associability for stimulus|
+|alphas|$\alpha$|Learning rate for the present stimulus|
+|min_alphas, max_alphas|$\alpha_{min}, \alpha_{max}$|Minimum and maximum associability for the stimulus|
 |betas_in, betas_ex|$\beta_{in},\beta_{ex}$|Learning rates for inhibitory and excitatory associations|
 |lambdas|$\lambda$|Maximum learning supported by target|
-|thetas|$\theta$|Decay/strengthening associability rate parameter for stimulus|
-|gammas|$\gamma$|Attentional learning weight for stimulus|
+|thetas|$\theta$|Decay/strengthening associability rate parameter for the stimulus|
+|gammas|$\gamma$|Attentional learning weight for the stimulus|
+
+#### [PEA1987](PEA1987.html)
+
+```{r}
+model_parameters("PEA1987")
+```
+
+| Name | Symbol | Description |
+|:----|:----:|:---|
+|betas|$\beta$|Learning rate for the target stimulus|
+|lambdas|$\lambda$|Maximum learning supported by the target stimulus|
+|rhos|$\rho$|Perceived intensitity per element in the configuration|
 
 #### [SM2007](SM2007.html)
 ```{r}
@@ -61,13 +73,13 @@ model_parameters("SM2007")
 
 | Name | Symbol | Description |
 |:----|:----:|:---|
-|alphas|$\alpha$|Learning rate for presented stimulus|
-|lambdas|$\lambda$|Maximum learning supported by target|
-|omegas|$\omega$|Weakening rate for presented stimulus|
-|rhos|$\rho$|Salience contribution for unconditioned activation of target|
-|gammas|$\gamma$|Contribution of stimulus to comparison process|
-|taus|$\tau$|Learning rate for operator switch|
-|order|$order$|Order for the comparison process|
+|alphas|$\alpha$|Learning rate for the present stimulus|
+|lambdas|$\lambda$|Maximum learning supported by the target|
+|omegas|$\omega$|Weakening rate for the present stimulus|
+|rhos|$\rho$|Salience contribution for the unconditioned activation of the target|
+|gammas|$\gamma$|Contribution of the stimulus to the comparison process|
+|taus|$\tau$|Learning rate for the operator switch|
+|order|$order$|Order of the comparison process|
 
 #### [HDI2020/HD2022](HD2022.html)
 ```{r}
@@ -77,7 +89,7 @@ model_parameters("HD2022")
 
 | Name | Symbol | Description |
 |:----|:----:|:---|
-|alphas|$\alpha$|Learning rate for presented stimulus|
+|alphas|$\alpha$|Learning rate for the present stimulus|
 
 #### [TD](TD.html)
 
@@ -87,9 +99,9 @@ model_parameters("TD")
 
 | Name | Symbol | Description |
 |:----|:----:|:---|
-|alphas|$\alpha$|Learning rate for presented stimulus|
-|betas_on, betas_off|$\beta_{on},\beta_{off}$|Intensity of presented and absent target|
-|lambdas|$\lambda$|Maximum learning supported by target|
+|alphas|$\alpha$|Learning rate for the present stimulus|
+|betas_on, betas_off|$\beta_{on},\beta_{off}$|Intensity of the present and absent target|
+|lambdas|$\lambda$|Maximum learning supported by the target|
 |gamma|$\gamma$|Temporal discount parameter|
 |sigma|$\sigma$|Rate of decay for eligibility traces|
 
@@ -101,10 +113,10 @@ model_parameters("ANCCR")
 
 | Name | Symbol | Description |
 |:----|:----:|:---|
-|reward_magnitude|$CW_{j,j}$|Reward magnitude for target|
-|betas|$\beta$|Unconditional value for target|
+|reward_magnitude|$CW_{j,j}$|Reward magnitude of the target|
+|betas|$\beta$|Unconditional value of the target|
 |cost|$cost$|Response cost|
-|temperature|$temperature$|Temperature for softmax function|
+|temperature|$temperature$|Temperature of the softmax function|
 |threshold|$\theta$|Threshold to become meaningful causal target/putative cause|
 |k,alpha,alpha_reward|$k,\alpha,\alpha_{reward}$|Learning rates for predecessor representation, predecessor representation contingency, and causal weights.
 |w|$w$|Weight for net contingency computation|

@@ -79,6 +79,7 @@ Collate:
     'class_model_HD2022.R'
     'class_model_MAC1975.R'
     'class_model_PKH1982.R'
+    'class_model_PEA1987.R'
     'class_model_RAND.R'
     'class_model_RW1972.R'
     'class_model_SM2007.R'
