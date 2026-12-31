@@ -5,7 +5,7 @@ methods::setClass(
   contains = "CalmrModel",
   prototype = methods::prototype(
     model_name = "PEA1987",
-    outputs = c("associations", "pools", "responses"),
+    outputs = c("associations", "responses"),
     parameters = list(),
     default_parameters = list(
       name = c(
@@ -28,23 +28,19 @@ methods::setClass(
     .associations = "associations",
     .dnames_map = list(
       "associations" = c("s1", "s2"),
-      "pools" = c("s1"),
       "responses" = c("s1", "s2")
     ),
     .parse_map = list(
       "associations" = .parse_typed,
-      "pools" = .parse_2d,
-      "responses" = .parse_nd
+      "responses" = .parse_typed
     ),
     .formula_map = list(
       "associations" = c("s2", "type"),
-      "pools" = c(),
-      "responses" = "s2"
+      "responses" = c("s2", "type")
     ),
     .plots_map = list(
       "associations" = plot_targeted_typed_trials,
-      "pools" = plot_trials,
-      "responses" = plot_targeted_trials
+      "responses" = plot_targeted_typed_trials
     )
   )
 )
@@ -63,7 +59,7 @@ setMethod(
 
     # data initialization
     ntrials <- length(experience$tp)
-    stim_names <- mapping$conf_unique_nominal_stimuli
+    stim_names <- mapping$unique_nominal_stimuli
 
     ev <- object@ev
     iv <- object@iv
@@ -85,8 +81,6 @@ setMethod(
     # Calculate the generalization weights
     gw <- .get_pearce_similarities(parameters$rhos)
 
-    browser()
-
     evs <- ivs <- res <- ris <- rs <- array(
       NA,
       dim = c(ntrials, dim(ev)),
@@ -97,11 +91,8 @@ setMethod(
       # get pointers
       tn <- experience$tn[t]
       # get nominal, and onehot stimuli
-      oh_fstims <- mapping$conf_trial_ohs[[tn]]
+      oh_fstims <- mapping$trial_ohs[[tn]]
 
-      # generate responses
-      ev[] <- rnorm(prod(dim(ev)))
-      diag(ev) <- 0
       # response is net direct and generalised expectations
       re <- ev * oh_fstims + (gw %*% ev) * oh_fstims
       ri <- iv * oh_fstims + (gw %*% iv) * oh_fstims
@@ -117,84 +108,42 @@ setMethod(
       # learn if we need to
       if (!experience$is_test[t]) {
         # we maintain the directionality of learning
-        trial_periods <- length(mapping$conf_period_functionals[[tn]])
+        trial_periods <- length(mapping$period_functionals[[tn]])
 
         for (p in seq_len(trial_periods)) {
           p2 <- min(p + 1, trial_periods) # clamp
+
           # gather the nominals for the periods
           pnominals <- union(
-            mapping$conf_period_nominals[[tn]][[p]],
-            mapping$conf_period_nominals[[tn]][[p2]]
+            mapping$period_nominals[[tn]][[p]],
+            mapping$period_nominals[[tn]][[p2]]
           )
 
           # set parameters for learning
           plambdas <- pbetas <-
             stats::setNames(rep(0, length(stim_names)), stim_names)
-          browser()
           plambdas[pnominals] <- parameters$lambdas[pnominals]
-          pbetas[pnominals] <- parameters$betas_ex[pnominals]
+          pbetas[pnominals] <- parameters$betas[pnominals]
           # get period onehot stimuli
-          p_ohs <- mapping$conf_period_ohs[[tn]][[p]]
-
-          # calculate period expectation
-          pee <- p_ohs %*% ev
-          pie <- p_ohs %*% iv
-          ev * oh_fstims + (gw %*% ev) * oh_fstims
-
+          p_ohs <- mapping$period_ohs[[tn]][[p]]
+          # calculate period expectation + generalization
+          pee <- (p_ohs %*% ev) + (p_ohs %*% (gw %*% ev))
+          pie <- (p_ohs %*% iv) + (p_ohs %*% (gw %*% iv))
           pne <- pee - pie # net
-
-          # association deltas
-          # excitatory
-          ed <- p_ohs *
-            parameters$alphas %*%
-              t(
-                plambdas * parameters$betas_ex
-              )
-          # only learn when expectation expectation is lower than lambda
-          ed <- t(
-            t(ed) *
-              as.numeric(
-                (plambdas - pne) > 0
-              )
-          )
-          # inhibitory ; hack to collapse ne into a numeric
-          id <- p_ohs *
-            parameters$alphas %*%
-              t(
-                (plambdas - as.numeric(pne)) * parameters$betas_in
-              )
-          # only learn when expectation is higher than lambda
+          # error
+          err <- plambdas - pne
+          # calculate deltas
+          d <- t(t(p_ohs %*% err) * pbetas)
+          diag(d) <- 0
+          # apply positive deltas to excitatory associations
+          ed <- d
+          ed[ed < 0] <- 0
+          ev <- ev + ed
+          # apply negative deltas to inhibitory associations
+          id <- d
           id[id > 0] <- 0
           id <- abs(id)
-          diag(ed) <- diag(id) <- 0
-
-          # learn
-          ev <- ev + ed
           iv <- iv + id
-
-          # alpha deltas
-          alphasd <- p_ohs %*% abs(parameters$gammas * (plambdas - pne))
-          diag(alphasd) <- 0
-          # Need to be careful here, as there is no decay for absent stimuli
-          talphasd <- (1 - parameters$thetas) *
-            parameters$alphas +
-            parameters$thetas * rowSums(alphasd)
-          # update just what was seen
-          parameters$alphas[pnominals] <- talphasd[pnominals]
-          # apply lower limit on parameters$alphas
-          parameters$alphas[] <- sapply(
-            seq_len(length(stim_names)),
-            function(i) {
-              max(parameters$min_alphas[i], parameters$alphas[i])
-            }
-          )
-          # apply upper limit on parameters$alphas
-          parameters$alphas[] <- sapply(
-            seq_len(length(stim_names)),
-            function(i) {
-              min(parameters$max_alphas[i], parameters$alphas[i])
-            }
-          )
         }
       }
     }
@@ -204,8 +153,7 @@ setMethod(
     object@.last_experience <- experience
     object@.last_raw_results <- list(
       associations = list(EV = evs, IV = ivs),
-      pools = ps,
-      responses = rs
+      responses = list(RE = res, RI = ris, NET = rs)
     )
     object
   }

@@ -105,6 +105,7 @@ methods::setClass(
     ),
     .exp_augmentation_fn = .anccrize_experience,
     .des_augmentation_fn = NULL,
+    .par_augmentation_fn = NULL,
     .associations = "anccrs",
     .dnames_map = list(
       "ij_eligibilities" = c("s1"),

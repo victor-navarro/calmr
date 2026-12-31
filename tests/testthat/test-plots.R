@@ -1,6 +1,6 @@
 df <- data.frame(
   Group = "X",
-  P1 = "!2A(US)"
+  P1 = "!2A>(US)"
 )
 df <- parse_design(df)
 models <- supported_models()

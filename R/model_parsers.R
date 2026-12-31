@@ -4,16 +4,19 @@
 .unnest_nested_raw_list <- function(raw) {
   data.table::rbindlist(lapply(seq_along(raw), function(tr) {
     stims <- names(raw[[tr]])
-    do.call(rbind, lapply(stims, function(entry) {
-      holder <- data.table::data.table(
-        tie = tr,
-        V0 = entry,
-        as.table(raw[[tr]][[entry]])
-      )
-      # hack to shift names because V1 is not the trial
-      names(holder) <- c("tie", paste0("V", 2:(2 + ncol(holder) - 2)))
-      holder
-    }))
+    do.call(
+      rbind,
+      lapply(stims, function(entry) {
+        holder <- data.table::data.table(
+          tie = tr,
+          V0 = entry,
+          as.table(raw[[tr]][[entry]])
+        )
+        # hack to shift names because V1 is not the trial
+        names(holder) <- c("tie", paste0("V", 2:(2 + ncol(holder) - 2)))
+        holder
+      })
+    )
   }))
 }
 
@@ -30,10 +33,12 @@
   # it creates many problems that will go undetected
   raw <- data.table::rbindlist(lapply(matches, function(m) {
     hold <- data.table::as.data.table(aperm(simplify2array(raw[m]), c(3, 1, 2)))
-    hold[, "V2" := unlist(lapply(
-      raw[m],
-      function(i) rep(rownames(i), ncol(i))
-    ))]
+    hold[,
+      "V2" := unlist(lapply(
+        raw[m],
+        function(i) rep(rownames(i), ncol(i))
+      ))
+    ]
   }))
   # now need to put the trials back
   # create the trial pointers according to matches and their dimensionality
@@ -68,10 +73,14 @@
   gen_dat <- .get_gen_dat(object)
   # join with general data
   raw2d <- data.table::rbindlist(
-    sapply(names(object@.last_raw_results[[type]]), function(r) {
-      hold <- .unnest_raw_list(object@.last_raw_results[[type]][[r]])
-      hold[, "type" := r]
-    }, simplify = FALSE)
+    sapply(
+      names(object@.last_raw_results[[type]]),
+      function(r) {
+        hold <- .unnest_raw_list(object@.last_raw_results[[type]][[r]])
+        hold[, "type" := r]
+      },
+      simplify = FALSE
+    )
   )
   full_dat <- gen_dat[raw2d, on = list(tie)]
   # post process
@@ -99,17 +108,22 @@
   gen_dat <- .get_gen_dat(object)
   # join with general data
   raw2d <- data.table::rbindlist(
-    sapply(names(object@.last_raw_results[[type]]), function(r) {
-      hold <- data.table::as.data.table(object@.last_raw_results[[type]][[r]])
-      hold[, "type" := r]
-      if (length(dim(object@.last_raw_results[[type]][[r]])) > 2) {
-        ties <- rep(seq_len(nrow(gen_dat)),
-          each = prod(dim(object@.last_raw_results[[type]][[r]])[-1])
-        )
-        hold[, "tie" := ties]
-      }
-      hold
-    }, simplify = FALSE)
+    sapply(
+      names(object@.last_raw_results[[type]]),
+      function(r) {
+        hold <- data.table::as.data.table(object@.last_raw_results[[type]][[r]])
+        hold[, "type" := r]
+        if (length(dim(object@.last_raw_results[[type]][[r]])) > 2) {
+          ties <- rep(
+            seq_len(nrow(gen_dat)),
+            each = prod(dim(object@.last_raw_results[[type]][[r]])[-1])
+          )
+          hold[, "tie" := ties]
+        }
+        hold
+      },
+      simplify = FALSE
+    )
   )
   full_dat <- gen_dat[raw2d, on = list(tie)]
   # post process
@@ -124,7 +138,8 @@
   raw2d <- data.table::as.data.table(object@.last_raw_results[[type]])
   # need to melt, but no need to name
   full_dat <- cbind(gen_dat, raw2d)
-  full_dat <- data.table::melt(full_dat,
+  full_dat <- data.table::melt(
+    full_dat,
     id.vars = names(gen_dat),
     measure.vars = names(object@.last_raw_results[[type]]),
     variable.name = "s1"
@@ -165,9 +180,14 @@
 
 # gets generic data based on the last experience
 .gen_cols <- c(
-  "model", "group", "phase",
-  "tp", "tn", "is_test",
-  "block_size", "trial"
+  "model",
+  "group",
+  "phase",
+  "tp",
+  "tn",
+  "is_test",
+  "block_size",
+  "trial"
 )
 .get_gen_dat <- function(object) {
   gen_dat <- data.table::as.data.table(object@.last_experience)
@@ -181,10 +201,12 @@
 
 .make_raw_2d <- function(raw, gen_dat) {
   raw2d <- data.table::as.data.table(raw)
-  raw2d[, "tie" := rep(
-    seq_len(nrow(gen_dat)),
-    each = prod(dim(raw)[-1])
-  )]
+  raw2d[,
+    "tie" := rep(
+      seq_len(nrow(gen_dat)),
+      each = prod(dim(raw)[-1])
+    )
+  ]
   raw2d
 }
 
@@ -195,8 +217,10 @@
 #' @return A CalmrExperiment object
 #' @noRd
 .aggregate_experiment <- function(
-    experiment, outputs,
-    .callback_fn = NULL) {
+  experiment,
+  outputs,
+  .callback_fn = NULL
+) {
   # throw error if outputs requested are not in parsed_results
   # or if parsed_results do not exist
   res <- parsed_results(experiment)
@@ -205,7 +229,8 @@
       res,
       function(i) all(outputs %in% names(i))
     )) ||
-      is.null(res)) {
+      is.null(res)
+  ) {
     stop(c(
       "Cannot aggregate requested outputs ",
       "because some do not exist in object@results@parsed_results. ",
@@ -215,19 +240,26 @@
 
   pb <- progressr::progressor(length(outputs))
   agg_dat <- list()
-  agg_dat[[experiment@model]] <- sapply(outputs, function(o) {
-    pb(message = sprintf("Aggregating model %s", experiment@model))
-    if (!is.null(.callback_fn)) .callback_fn() # nocov
-    # put data together
-    big_dat <- data.table::rbindlist(lapply(res, "[[", o))
-    # aggregate
-    agg_dat <- .aggregate_results_data_table(big_dat,
-      experiment@models[[1]], # use the first model
-      type = o
-    )
-    agg_dat$model <- experiment@model
-    agg_dat
-  }, simplify = FALSE)
+  agg_dat[[experiment@model]] <- sapply(
+    outputs,
+    function(o) {
+      pb(message = sprintf("Aggregating model %s", experiment@model))
+      if (!is.null(.callback_fn)) {
+        .callback_fn()
+      } # nocov
+      # put data together
+      big_dat <- data.table::rbindlist(lapply(res, "[[", o))
+      # aggregate
+      agg_dat <- .aggregate_results_data_table(
+        big_dat,
+        experiment@models[[1]], # use the first model
+        type = o
+      )
+      agg_dat$model <- experiment@model
+      agg_dat
+    },
+    simplify = FALSE
+  )
   agg_dat
 }
 
@@ -240,8 +272,10 @@
   if (!("time" %in% names(dat))) {
     data.table::setDT(dat)[, list("value" = mean(value)), by = form]
   } else {
-    data.table::setDT(dat)[, lapply(.SD, mean, na.rm = TRUE),
-      by = form, .SDcols = c("value", "time")
+    data.table::setDT(dat)[,
+      lapply(.SD, mean, na.rm = TRUE),
+      by = form,
+      .SDcols = c("value", "time")
     ]
   }
 }

@@ -237,6 +237,14 @@
     }
   }
 
+  # complex stimulus compat: strip parentheses from maps
+  names(fconf2elem) <- lapply(names(fconf2elem), function(x) {
+    gsub("\\(|\\)", "", x)
+  })
+  names(nconf2elem) <- lapply(names(nconf2elem), function(x) {
+    gsub("\\(|\\)", "", x)
+  })
+
   # overwrite
   mapping$unique_functional_stimuli <- ufunc
   mapping$unique_nominal_stimuli <- unomi
@@ -255,7 +263,7 @@
 .period_compounds <- function(period_stim) {
   lapply(period_stim, function(trial) {
     lapply(trial, function(period) {
-      paste0(sort(period), collapse = "")
+      paste0(period, collapse = "")
     })
   })
 }
