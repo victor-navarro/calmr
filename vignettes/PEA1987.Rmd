@@ -12,110 +12,79 @@ vignette: >
 
 # The mathematics behind PEA1987
 
-Another departure from global error term models such 
-as RW1972 [@rescorla_theory_1972], the PEA1987 model 
-[@pearce_model_1987] does not use an error term 
-for learning excitatory associations (but does for inhibitory 
-associations), and ties stimulus associability ($\alpha$) 
-to absolute global prediction error.
+The PEA1987 model [@pearce_model_1987] departs from the influential RW1972 model [@rescorla_theory_1972] in major ways. First, it uses configural stimulus representations (e.g., a compound containing "A" and "B" elements is represented using a single "AB" cue). Second, it uses a generalization term for learning and responding (i.e., there is some generalization of what has been learned about "AB" towards "A" and/or "B"). It is worth noting that although the model does not use an explicit global error term, its generalization capabilities give it a global flavor (see below).
 
 ## 1 - Generating expectations
 
-Let $v_{k,j}$ denote the excitatory strength from 
-stimulus $k$ to stimulus $j$, and $v_{k,\overline j}$ the 
-inhibitory strength from stimulus $k$ to stimulus $j$ 
+Let $v_{i,j}$ denote the excitatory strength from 
+configural stimulus $i$ to configural stimulus $j$, and $v_{i,\overline j}$ the 
+inhibitory strength from stimulus $i$ to stimulus $j$ 
 (effectively, a "no j" representation). On any given trial, 
 the net expectation of stimulus $j$, $e_j$, is given by:
 
 $$
 \tag{Eq.1}
-e_j = \sum_{k}^{K}x_k v_{k,j} - \sum_{k}^{K}x_k v_{k,\overline j}
+e_j = x_i (v_{i,j} + g_{i,j})- x_i (v_{i,\overline j} + g_i (v_{i,\overline j})
 $$
 
-where $x_k$ denotes the presence (1) or absence (0) of stimulus 
-$k$, and the set $K$ represents all stimuli in the design.
+where $x_i$ denotes the presence (1) or absence (0) of stimulus 
+$i$[^notation]. The terms $g_{i,j}$ and $g_{i,\overline j}$ are generalization terms for excitatory and inhibitory strength, respectively.
 
-## 2 - Learning associations
+## 2 - Generalizing associations
 
-Changes to the excitatory and inhibitory associations 
-between stimuli are given by:
-
-$$
-\tag{Eq.2a}
-\Delta v_{i,j} = \delta_jx_i \beta_{ex,j} \alpha_i \lambda_j
-$$
-$$
-\tag{Eq.2b}
-\Delta v_{i,\overline j} = x_i \beta_{in,j} \alpha_i  |\overline{\lambda_j}|
-$$
-
-where $\beta_{ex,j}$ and $\beta_{in,j}$ represent learning 
-rates for excitatory and inhibitory associations, respectively, 
-as determined by stimulus $j$, $\alpha_i$ is the associability of 
-stimulus $i$, respectively, and $\lambda_j$ and $\overline {\lambda_j}$ 
-are the excitatory asymptote and the overexpectation of stimulus $j$, 
-respectively.
-
-Importantly, $\delta_j$ in Eq.2a is a parameter that is equal to 
-1 if the expectation of stimulus $j$, is lower than its excitatory 
-asymptote (i.e., $e_j < \lambda_j$), but 0 if not. This implies 
-that the model stops strengthening $v_{i,j}$ if the expectation of 
-$j$ is higher than its excitatory asymptote.
-
-As mentioned in the introductory note, the PEA1987 model 
-does not learn excitatory associations via correction error. 
-However, the model **does** learn inhibitory associations via 
-correction error, as the overexpectation term above, $\overline 
-{\lambda_j}$ is equal to $min(\lambda_j - e_j, 0)$, where $min$ 
-is the minimum function. This implies $\overline {\lambda_j}$ 
-only takes non-zero values when the expectation of $j$ is higher 
-than its intensity on the trial ($\lambda_j$).
-
-## 3 - Learning to attend
-
-The associability parameter $\alpha_i$ changes completely 
-from trial to trial as a function of learning (note the lack 
-of $\Delta$ below), with the change being equal to the difference 
-of the absolute global error, via:
+The generalization of excitatory associative strength between two stimuli, $i$ and $j$ is given by:
 
 $$
-\tag{Eq.3}
-\alpha_{i} = x_i \sum_{j}^{K}\gamma_j(|\lambda_j - e_j|)
+\tag{Eq. 2}
+g_{i,j} = \sum^{K}_{k} s_{i,k} v_{i,j}
 $$
-where $\gamma_j$ denotes the contribution of the 
-prediction error based on the jth stimulus. In this regard, 
-it is important to note that @pearce_predictive_1982 did not extend 
-their model to account for the predictive power of within-compound 
-associations, yet the implementation of the model in this package does. 
-This can sometimes result in unexpected behaviour, 
-and as such, Eq. 3 above includes the extra parameter 
-$\gamma_j$ (defaulting to 1/K) that denotes whether the expectation 
-of stimulus $j$ contributes to attentional learning. As such, the 
-user can set these parameters manually to reflect the contribution 
-of the different experimental stimuli. For example, in a simple 
-"AB>(US)" design, setting $\gamma_{US}$ = 1 and $\gamma_{A} = 
-\gamma_{B} = 0$ leads to the behavior of the original model.
 
-The PEA1987 model improves upon the @pearce_model_1980 
-model by adding an extra parameter that controls the rate 
-at which associability changes. If we qualify the changes 
-in associability described by Eq.3 via $\alpha_{i}^{n}$ 
-(meaning they happened after trial $n$), then we can quantify the 
-total associability of stimulus $i$ after trial $n$ via:
+where $s_{i,k}$ is the similarity between stimuli $i$ and $k$, with $k \in K$, the set of stimuli absent from the trial. To generalize inhibitory associative strength, we replace $v_{i,j}$ for $v_{i,\overline j}$ above. The similarity term follows a multiplicative rule on the ratio of common and stimulus-specific intensities, $\rho$:
 
 $$
-\tag{Eq.4}
-\alpha_{i}^{n} = 
-\begin{cases}
-  (1-\theta_i) \alpha_{i}^{n-1} + \theta_i\alpha_{j}^n &\text{, if } x_i = 1\\
-  \alpha_{i}^{n} & \text{, otherwise}
-\end{cases}
+\tag{Eq. 3}
+s_{i,k} = \frac{\rho_{i,k}}{\rho_{i}} \times \frac{\rho_{i,k}}{\rho_{k}}
 $$
-where $\theta_i$ is a parameter determining both the 
-rate at which associability decays (via $1-\theta_i$), and the 
-rate at which increments in attention occur. Note that changes 
-in associability only apply to stimuli presented on the trial 
-(i.e., $x_i = 1$); attention to absent stimuli remains unchanged.
+
+where $\rho_{i,k}$ is the perceived intensity of the stimulus components that are common across the $i$ and $j$ configural stimuli, and $\rho_{i},\rho_{j}$ are the perceived intensity of the components in each configural stimulus.
+
+### A very important implementation note
+
+Technically, all $\rho$ are free parameters in the model, so it is hard to come up with sensible defaults for all use cases. As such, the package calculates default values for these quantities on the basis of the elements present in each configural stimulus, with each of them given $\rho = 1$. The ultimate $\rho$ values in Eq. 3 are the number of elements within each compound ($\rho_i, \rho_k$) or the number of elements in the intersection between the compound sets ($\rho_{i,k}$).
+
+**An example:** Consider the trials `AB>(US)` and `BC`. Also, recall that `>` denotes a sequential arrangement, with `AB` first and `(US)` second (see [directional models](directional_models.html)). The stimulus `AB` is composed of two elements, `A` and `B`, so $\rho_{AB}=2$. Similarly, `BC` is also composed of two elements, `B` and `C`, so $\rho_{BC} = 2$. However, `(US)`, a "named" stimulus using `calmr`'s lingo, is composed only by one element, `US`, so $\rho_{(US)} = 1$. Because `B` is a common element for `AB` and `BC` compounds, $\rho_{AB,BC} = 1$. Correspondingly, because `AB` and `(US)` have no elements in common, they are given $\rho_{AB,(US)} = 0$. Here is a matrix depicting these values:
+
+$$
+\Rho = \begin{bmatrix} 
+\rho_{AB} & \rho_{AB,(US)} & \rho_{AB,BC} \\
+\rho_{(US),AB} & \rho_{(US)} & \rho_{(US),BC} \\
+\rho_{BC,AB} & \rho_{BC,(US)} & \rho_{BC}
+\end{bmatrix} = 
+\begin{bmatrix}
+2 & 0 & 1 \\
+0 & 1 & 0 \\
+1 & 0 & 2
+\end{bmatrix} 
+$$
+
+
+## 3 - Learning associations
+
+The change in the excitatory and inhibitory associations between stimuli $i$ and $j$ depends on whether stimulus $j$ is underpredicted or overpredicted, respectively. On any given trial, the sign of prediction error between $i$ and $j$ determines which of the two types of association changes. When positive (i.e., $j$ is underpredicted), excitatory associations increase via:
+
+$$
+\tag{Eq. 4}
+\Delta v_{i,j} = \beta_j (\lambda_j - e_j)
+$$
+
+where $\beta_j$ is a learning rate parameter between 0 and 1, determined by stimulus $j$, and $\lambda_j$ is the maximum amount of learning supported by the presence of $j$. When $j$ is present, $\lambda_j = 1$, but when $j$ is absent, $\lambda_j = 0$. Finally, when the prediction error term is negative (i.e., $j$ is overpredicted), inhibitory associations increase via:
+
+$$
+\tag{Eq. 5}
+\Delta v_{i,\overline j} = |\beta_j (\lambda_j - e_j)|
+$$
+
+Note above the change in association matrix ($v_{i,\overline j}$ instead of $v_{i,j}$) and the absolute quantity.
 
 ## 4 - Generating responses
 
@@ -128,5 +97,7 @@ $$
 \tag{Eq.5}
 r_j = e_j
 $$
+
+[^notation]: Note that, by design, there is always one and only one configural stimulus present on any given trial (as stimulus compounds have a unitary representation). However, we maintain the one-hot vector notation here to better reflect the implementation of the model in this codebase, because it facilitates matrix multiplication operations.
 
 ### References
